@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF2196F3</color>
+    <color name="purple_700">#FF1976D2</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+
+    <!-- 记账应用专用颜色 -->
+    <color name="color_primary">#2196F3</color>
+    <color name="color_income">#4CAF50</color>
+    <color name="color_expense">#FF5722</color>
+    <color name="color_balance">#2196F3</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="background_gray">#F5F5F5</color>
+
+    <!-- 主题色 -->
+    <color name="primary">#4361EE</color>
+    <color name="primary_dark">#3A56D4</color>
+    <color name="primary_light">#E8EDFD</color>
+
+    <!-- 背景色 -->
+    <color name="background">#F5F7FB</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- 收入/支出颜色 -->
+    <color name="green">#4CAF50</color>
+    <color name="green_light">#E8F5E9</color>
+    <color name="green_dark">#388E3C</color>
+
+    <color name="red">#F44336</color>
+    <color name="red_light">#FFEBEE</color>
+    <color name="red_dark">#D32F2F</color>
+
+    <color name="blue">#2196F3</color>
+    <color name="blue_light">#E3F2FD</color>
+    <color name="blue_dark">#1976D2</color>
+
+    <!-- 灰色调 -->
+    <color name="gray">#757575</color>
+    <color name="gray_light">#BDBDBD</color>
+    <color name="gray_lighter">#EEEEEE</color>
+    <color name="gray_dark">#424242</color>
+
+    <!-- 透明度 -->
+    <color name="white_alpha">#80FFFFFF</color>
+    <color name="black_alpha">#80000000</color>
+
+    <!-- 新增颜色 -->
+    <color name="text_primary">#2196F3</color> <!-- 浅色模式下的亮蓝色文本 -->
+    <color name="text_secondary">#2196F3</color> <!-- 浅色模式下的亮蓝色文本 -->
+    <color name="background_dark">#121212</color>
+    <color name="card_background_dark">#1E1E1E</color>
+    <color name="text_primary_dark">#BB86FC</color> <!-- 深色模式下的深紫色文本 -->
+
+    <!-- 收入支出专用颜色 -->
+    <color name="income_text">#4CAF50</color> <!-- 浅色模式-收入亮绿色 -->
+    <color name="expense_text">#F44336</color> <!-- 浅色模式-支出亮红色 -->
+
+    <!-- 对话框按钮颜色 -->
+    <color name="dialog_button">#2196F3</color> <!-- 浅色模式-对话框按钮亮蓝色 -->
+</resources>
