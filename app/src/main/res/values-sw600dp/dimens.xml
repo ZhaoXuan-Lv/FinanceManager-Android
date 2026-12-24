@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 平板 / 大屏：更舒展的留白与圆角，内容由 activity_main 居中限宽 -->
+    <dimen name="screen_padding">24dp</dimen>
+    <dimen name="card_gap">16dp</dimen>
+    <dimen name="card_padding">20dp</dimen>
+    <dimen name="card_radius">20dp</dimen>
+    <dimen name="section_gap">32dp</dimen>
+    <dimen name="content_max_width">900dp</dimen>
+    <dimen name="chart_height">420dp</dimen>
+</resources>

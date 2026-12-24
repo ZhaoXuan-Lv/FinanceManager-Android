@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:padding="16dp">
+    android:padding="@dimen/screen_padding">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,18 +16,21 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="账号管理"
+            android:drawableStart="@drawable/ic_account_circle"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="@dimen/card_gap" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_account"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="@dimen/section_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -37,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -51,6 +54,9 @@
                         android:layout_height="wrap_content"
                         android:text="未登录"
                         android:textSize="16sp"
+                        android:drawableStart="@drawable/ic_account_circle"
+                        android:drawablePadding="10dp"
+                        android:gravity="center_vertical"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
 
@@ -65,12 +71,12 @@
 
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
                     android:layout_gravity="center_vertical"
-                    android:text="▶"
-                    android:textColor="@color/gray_light" />
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -79,19 +85,22 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="📊 数据管理"
+            android:text="数据管理"
+            android:drawableStart="@drawable/ic_statistics"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="@dimen/card_gap" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_export"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/card_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -101,21 +110,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="本地导出数据"
+                    android:drawableStart="@drawable/ic_file_upload"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶"
-                    android:textColor="@color/gray_light" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -124,9 +137,9 @@
             android:id="@+id/card_import"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/card_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -136,21 +149,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="本地导入数据"
+                    android:drawableStart="@drawable/ic_file_download"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶"
-                    android:textColor="@color/gray_light" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -159,9 +176,9 @@
             android:id="@+id/card_sync"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/card_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -171,21 +188,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="云同步"
+                    android:drawableStart="@drawable/ic_cloud_sync"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶"
-                    android:textColor="@color/gray_light" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -195,9 +216,9 @@
             android:id="@+id/card_clear"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/card_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -207,21 +228,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="清除本地数据"
+                    android:drawableStart="@drawable/ic_delete_outline"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/red" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚠️"
-                    android:textColor="@color/red" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -231,9 +256,9 @@
             android:id="@+id/card_clear_cloud"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="@dimen/section_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -243,21 +268,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="清除云端数据"
+                    android:drawableStart="@drawable/ic_cloud_off"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/red" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚠️"
-                    android:textColor="@color/red" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -266,19 +295,22 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="⚙️ 应用设置"
+            android:text="应用设置"
+            android:drawableStart="@drawable/ic_tune"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="@dimen/card_gap" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_settings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/card_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -288,21 +320,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="主题与货币"
+                    android:drawableStart="@drawable/ic_tune"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶"
-                    android:textColor="@color/gray_light" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -311,20 +347,23 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="❓ 帮助与关于"
+            android:text="帮助与关于"
+            android:drawableStart="@drawable/ic_help_outline"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginTop="@dimen/section_gap"
+            android:layout_marginBottom="@dimen/card_gap" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/card_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -334,21 +373,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="使用帮助"
+                    android:drawableStart="@drawable/ic_help_outline"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶"
-                    android:textColor="@color/gray_light" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -357,9 +400,9 @@
             android:id="@+id/card_about"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="@dimen/card_gap"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -369,21 +412,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="关于应用"
+                    android:drawableStart="@drawable/ic_info_outline"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶"
-                    android:textColor="@color/gray_light" />
+                <ImageView
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

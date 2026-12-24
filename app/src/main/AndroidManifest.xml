@@ -37,7 +37,7 @@
             </intent-filter>
         </activity>
 
-        <!-- 云备份账号：登录 / 注册 -->
+        <!-- 账号管理：登录 / 注册 -->
         <activity
             android:name=".activity.LoginActivity"
             android:exported="false"

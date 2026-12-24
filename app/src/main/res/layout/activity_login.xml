@@ -10,9 +10,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="24dp"
+        android:paddingStart="@dimen/screen_padding"
         android:paddingTop="8dp"
-        android:paddingEnd="24dp"
+        android:paddingEnd="@dimen/screen_padding"
         android:paddingBottom="24dp">
 
         <TextView
@@ -25,7 +25,10 @@
             android:paddingTop="16dp"
             android:paddingEnd="8dp"
             android:paddingBottom="16dp"
-            android:text="← 返回"
+            android:drawableStart="@drawable/ic_back"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:text="返回"
             android:textColor="@color/primary"
             android:textSize="15sp" />
 
@@ -47,7 +50,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="14dp"
-            android:text="云备份账号"
+            android:text="账号管理"
             android:textColor="@color/text_primary"
             android:textSize="26sp"
             android:textStyle="bold" />
@@ -66,7 +69,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="2dp">
 
             <LinearLayout
@@ -157,7 +160,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/primary"
-                    app:cornerRadius="12dp" />
+                app:cornerRadius="@dimen/card_radius" />
 
                 <ProgressBar
                     android:id="@+id/progress_login"
@@ -187,7 +190,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             app:cardBackgroundColor="@color/primary_light"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="@dimen/card_radius"
             app:cardElevation="0dp">
 
             <TextView
@@ -195,7 +198,7 @@
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="4dp"
                 android:padding="16dp"
-                android:text="✓ 全量备份：记账记录、预算、主题、货币\n✓ 一键恢复：换机登录同一账号即可恢复\n✓ 密码不落本地：只保存登录令牌与用户名"
+                android:text="• 云同步：合并云端与本机记录，按 ID 去重\n• 账号管理：登录 / 注册 / 退出登录\n• 隐私：密码不落本地，只保存登录令牌与用户名"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 

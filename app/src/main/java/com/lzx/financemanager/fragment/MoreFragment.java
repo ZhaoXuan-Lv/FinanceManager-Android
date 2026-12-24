@@ -612,7 +612,9 @@ public class MoreFragment extends Fragment {
                     Intent shareIntent = new Intent(Intent.ACTION_SEND);
                     shareIntent.setType("text/plain");
                     shareIntent.putExtra(Intent.EXTRA_TEXT,
-                            "推荐使用这款财务管理应用：https://github.com/ZhaoXuan-Lv/FinanceManager-Android");
+                            "推荐使用这款财务管理应用：\n"
+                                    + "GitHub 仓库：https://github.com/ZhaoXuan-Lv/FinanceManager-Android\n"
+                                    + "下载安装：https://github.com/ZhaoXuan-Lv/FinanceManager-Android/releases/latest");
                     startActivity(Intent.createChooser(shareIntent, "分享应用"));
                 })
                 .show();

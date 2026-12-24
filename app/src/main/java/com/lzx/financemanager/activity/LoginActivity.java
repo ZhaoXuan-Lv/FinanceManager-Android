@@ -19,7 +19,7 @@ import com.lzx.financemanager.cloud.CloudSession;
 
 import java.util.regex.Pattern;
 
-/** 云备份账号页：同一页面切换登录 / 注册，成功后保存登录态并返回。 */
+/** 账号管理页：同一页面切换登录 / 注册，成功后保存登录态并返回。 */
 public class LoginActivity extends AppCompatActivity {
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]+$");
 

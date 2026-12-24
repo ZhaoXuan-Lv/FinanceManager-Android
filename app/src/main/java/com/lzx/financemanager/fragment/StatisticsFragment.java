@@ -232,7 +232,7 @@ public class StatisticsFragment extends Fragment {
         }
 
         int primaryColor = ContextCompat.getColor(requireContext(), R.color.primary);
-        int grayColor = Color.GRAY;
+        int grayColor = ContextCompat.getColor(requireContext(), R.color.gray_light);
         Log.d("StatisticsFragment", "Got primary color: " + primaryColor);
 
         if (currentMode == StatisticsMode.DAILY) {
@@ -276,7 +276,7 @@ public class StatisticsFragment extends Fragment {
         }
 
         int primaryColor = ContextCompat.getColor(requireContext(), R.color.primary);
-        int grayColor = Color.GRAY;
+        int grayColor = ContextCompat.getColor(requireContext(), R.color.gray_light);
 
         if (currentChartType == ChartType.EXPENSE) {
             btnShowExpense.setStrokeColor(android.content.res.ColorStateList.valueOf(primaryColor));
@@ -446,28 +446,28 @@ public class StatisticsFragment extends Fragment {
 
     private int getExpenseColor(int index) {
         int[] colors = {
-                Color.parseColor("#FF6B6B"),
-                Color.parseColor("#FF8E53"),
-                Color.parseColor("#FFC154"),
-                Color.parseColor("#47B39C"),
-                Color.parseColor("#4A90E2"),
-                Color.parseColor("#5D62B5"),
-                Color.parseColor("#F2727F"),
-                Color.parseColor("#A78BFA")
+                Color.parseColor("#E0685A"),
+                Color.parseColor("#E8965A"),
+                Color.parseColor("#D9B04E"),
+                Color.parseColor("#55A99A"),
+                Color.parseColor("#5E8CD6"),
+                Color.parseColor("#7D7DE0"),
+                Color.parseColor("#D67D9A"),
+                Color.parseColor("#A394E8")
         };
         return colors[index % colors.length];
     }
 
     private int getIncomeColor(int index) {
         int[] colors = {
-                Color.parseColor("#4CAF50"),
-                Color.parseColor("#8BC34A"),
-                Color.parseColor("#CDDC39"),
-                Color.parseColor("#FFEB3B"),
-                Color.parseColor("#FFC107"),
-                Color.parseColor("#FF9800"),
-                Color.parseColor("#009688"),
-                Color.parseColor("#00BCD4")
+                Color.parseColor("#3C9D6B"),
+                Color.parseColor("#63B36B"),
+                Color.parseColor("#91B95B"),
+                Color.parseColor("#C7B956"),
+                Color.parseColor("#D6A044"),
+                Color.parseColor("#CC8756"),
+                Color.parseColor("#3D9D9F"),
+                Color.parseColor("#5A9CCB")
         };
         return colors[index % colors.length];
     }

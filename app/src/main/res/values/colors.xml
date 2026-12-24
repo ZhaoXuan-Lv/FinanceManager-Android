@@ -1,63 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF2196F3</color>
-    <color name="purple_700">#FF1976D2</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <!-- 基础色板（兼容旧引用） -->
+    <color name="purple_200">#FFE4EBFF</color>
+    <color name="purple_500">#FF3F5BD9</color>
+    <color name="purple_700">#FF3047B2</color>
+    <color name="teal_200">#FF7C9CF5</color>
+    <color name="teal_700">#FF3047B2</color>
 
-    <!-- 记账应用专用颜色 -->
-    <color name="color_primary">#2196F3</color>
-    <color name="color_income">#4CAF50</color>
-    <color name="color_expense">#FF5722</color>
-    <color name="color_balance">#2196F3</color>
+    <!-- 低饱和蓝色强调 -->
+    <color name="color_primary">#3F5BD9</color>
+    <color name="color_income">#167A48</color>
+    <color name="color_expense">#C43B2D</color>
+    <color name="color_balance">#3F5BD9</color>
+    <color name="primary">#3F5BD9</color>
+    <color name="primary_dark">#3047B2</color>
+    <color name="primary_light">#EBF0FF</color>
+
+    <!-- 背景与卡片：浅灰蓝底 + 白卡，避免纯白大面积刺眼 -->
     <color name="card_background">#FFFFFF</color>
-    <color name="background_gray">#F5F5F5</color>
-
-    <!-- 主题色 -->
-    <color name="primary">#4361EE</color>
-    <color name="primary_dark">#3A56D4</color>
-    <color name="primary_light">#E8EDFD</color>
-
-    <!-- 背景色 -->
-    <color name="background">#F5F7FB</color>
+    <color name="background">#F5F7FA</color>
+    <color name="background_gray">#F5F7FA</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-    <!-- 收入/支出颜色 -->
-    <color name="green">#4CAF50</color>
-    <color name="green_light">#E8F5E9</color>
-    <color name="green_dark">#388E3C</color>
+    <!-- 收支语义色（白底对比度 ≥ 4.5:1） -->
+    <color name="green">#167A48</color>
+    <color name="green_light">#E9F7EF</color>
+    <color name="green_dark">#115C36</color>
+    <color name="red">#C43B2D</color>
+    <color name="red_light">#FDEDEA</color>
+    <color name="red_dark">#A02C20</color>
+    <color name="blue">#3F5BD9</color>
+    <color name="blue_light">#EEF2FF</color>
+    <color name="blue_dark">#3047B2</color>
+    <color name="income_text">#167A48</color>
+    <color name="expense_text">#C43B2D</color>
 
-    <color name="red">#F44336</color>
-    <color name="red_light">#FFEBEE</color>
-    <color name="red_dark">#D32F2F</color>
-
-    <color name="blue">#2196F3</color>
-    <color name="blue_light">#E3F2FD</color>
-    <color name="blue_dark">#1976D2</color>
-
-    <!-- 灰色调 -->
-    <color name="gray">#757575</color>
-    <color name="gray_light">#BDBDBD</color>
-    <color name="gray_lighter">#EEEEEE</color>
-    <color name="gray_dark">#424242</color>
+    <!-- 文字层级：正文用中性色，强调色只用于可交互元素和重点数据 -->
+    <color name="text_primary">#1E2636</color>
+    <color name="text_secondary">#5F6B7D</color>
+    <color name="gray">#5F6B7D</color>
+    <color name="gray_light">#98A2B3</color>
+    <color name="gray_lighter">#E4E7EC</color>
+    <color name="gray_dark">#344054</color>
 
     <!-- 透明度 -->
-    <color name="white_alpha">#80FFFFFF</color>
+    <color name="white_alpha">#E6FFFFFF</color>
     <color name="black_alpha">#80000000</color>
 
-    <!-- 新增颜色 -->
-    <color name="text_primary">#2196F3</color> <!-- 浅色模式下的亮蓝色文本 -->
-    <color name="text_secondary">#2196F3</color> <!-- 浅色模式下的亮蓝色文本 -->
-    <color name="background_dark">#121212</color>
-    <color name="card_background_dark">#1E1E1E</color>
-    <color name="text_primary_dark">#BB86FC</color> <!-- 深色模式下的深紫色文本 -->
+    <!-- 深色模式兼容别名 -->
+    <color name="background_dark">#10151C</color>
+    <color name="card_background_dark">#1A202B</color>
+    <color name="text_primary_dark">#F0F4FF</color>
 
-    <!-- 收入支出专用颜色 -->
-    <color name="income_text">#4CAF50</color> <!-- 浅色模式-收入亮绿色 -->
-    <color name="expense_text">#F44336</color> <!-- 浅色模式-支出亮红色 -->
-
-    <!-- 对话框按钮颜色 -->
-    <color name="dialog_button">#2196F3</color> <!-- 浅色模式-对话框按钮亮蓝色 -->
+    <!-- 对话框按钮 -->
+    <color name="dialog_button">#3F5BD9</color>
 </resources>

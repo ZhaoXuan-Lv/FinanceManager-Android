@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 页面统一间距 -->
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+    <dimen name="section_gap">24dp</dimen>
+
+    <!-- 图标 -->
+    <dimen name="icon_small">20dp</dimen>
+    <dimen name="icon_medium">24dp</dimen>
+    <dimen name="section_icon_size">22dp</dimen>
+
+    <!-- 平板/大屏下内容居中限宽，避免横向拉得太宽 -->
+    <dimen name="content_max_width">900dp</dimen>
+    <dimen name="chart_height">360dp</dimen>
+</resources>

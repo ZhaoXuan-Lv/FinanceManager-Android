@@ -1,6 +1,8 @@
 package com.lzx.financemanager.fragment;
 
 import androidx.appcompat.app.AlertDialog;
+import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -17,7 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.lzx.financemanager.activity.MainActivity;
@@ -86,8 +88,35 @@ public class HistoryFragment extends Fragment {
         rvRecords = view.findViewById(R.id.rv_records);
 
         recordAdapter = new RecordAdapter(recordList);
-        rvRecords.setLayoutManager(new LinearLayoutManager(getContext()));
+        rvRecords.setLayoutManager(new GridLayoutManager(getContext(), getSpanCount()));
+        rvRecords.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
+                                       @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                GridLayoutManager manager = (GridLayoutManager) parent.getLayoutManager();
+                int position = parent.getChildAdapterPosition(view);
+                if (manager != null && manager.getSpanCount() > 1 && position != RecyclerView.NO_POSITION) {
+                    int spanIndex = manager.getSpanSizeLookup().getSpanIndex(position, manager.getSpanCount());
+                    if (spanIndex < manager.getSpanCount() - 1) {
+                        outRect.right = getResources().getDimensionPixelSize(R.dimen.card_gap);
+                    }
+                }
+            }
+        });
         rvRecords.setAdapter(recordAdapter);
+    }
+
+    private int getSpanCount() {
+        return getResources().getConfiguration().screenWidthDp >= 600 ? 2 : 1;
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (rvRecords != null && rvRecords.getLayoutManager() instanceof GridLayoutManager) {
+            GridLayoutManager manager = (GridLayoutManager) rvRecords.getLayoutManager();
+            manager.setSpanCount(newConfig.screenWidthDp >= 600 ? 2 : 1);
+        }
     }
 
     private void setupListeners() {

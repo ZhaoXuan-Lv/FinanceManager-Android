@@ -13,8 +13,8 @@
         android:layout_height="wrap_content"
         android:background="@color/white"
         android:orientation="vertical"
-        android:padding="12dp"
-        android:elevation="4dp">
+        android:padding="@dimen/screen_padding"
+        android:elevation="2dp">
 
         <!-- 标题和切换按钮 -->
         <LinearLayout
@@ -70,7 +70,7 @@
             android:background="@android:color/transparent"
             android:hint="请输入关键词搜索记录..."
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1"
@@ -90,22 +90,23 @@
 </LinearLayout>
 
     <!-- 记录列表 -->
-<androidx.recyclerview.widget.RecyclerView
-android:id="@+id/rv_records"
-android:layout_width="match_parent"
-android:layout_height="0dp"
-android:layout_weight="1"
-android:padding="8dp" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_records"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="@dimen/screen_padding" />
 
     <!-- 空状态提示 -->
-<TextView
-android:id="@+id/tv_empty_state"
-android:layout_width="match_parent"
-android:layout_height="match_parent"
-android:gravity="center"
-android:text="暂无记录"
-android:textColor="@color/text_secondary"
-android:textSize="16sp"
-android:visibility="gone" />
+    <TextView
+        android:id="@+id/tv_empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="暂无记录"
+        android:textColor="@color/text_secondary"
+        android:textSize="16sp"
+        android:visibility="gone" />
 
     </LinearLayout>

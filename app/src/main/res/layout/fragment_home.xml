@@ -13,21 +13,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="@dimen/screen_padding">
 
             <!-- 欢迎卡片 -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/primary"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp">
+                app:cardCornerRadius="@dimen/card_radius"
+                app:cardElevation="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="@dimen/card_padding">
 
                     <TextView
                         android:id="@+id/tv_current_date"
@@ -42,10 +42,11 @@
                         android:id="@+id/tv_greeting"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="@dimen/card_gap"
                         android:text="今天过得怎么样？"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -54,17 +55,17 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/card_gap"
                 android:orientation="horizontal">
 
                 <!-- 本月收入卡片 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="@dimen/card_gap"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/green_light"
-                    app:cardCornerRadius="12dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_radius"
                     app:cardElevation="2dp">
 
                     <LinearLayout
@@ -72,14 +73,14 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="@dimen/card_padding">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="本月收入"
-                            android:textColor="@color/income_text"
-                            android:textSize="12sp" />
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/tv_total_income"
@@ -88,7 +89,7 @@
                             android:layout_marginTop="4dp"
                             android:text="¥ 0.00"
                             android:textColor="@color/income_text"
-                            android:textSize="16sp"
+                            android:textSize="20sp"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -98,10 +99,9 @@
                 <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/red_light"
-                    app:cardCornerRadius="12dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_radius"
                     app:cardElevation="2dp">
 
                     <LinearLayout
@@ -109,14 +109,14 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="@dimen/card_padding">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="本月支出"
-                            android:textColor="@color/expense_text"
-                            android:textSize="12sp" />
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/tv_total_expense"
@@ -125,7 +125,7 @@
                             android:layout_marginTop="4dp"
                             android:text="¥ 0.00"
                             android:textColor="@color/expense_text"
-                            android:textSize="16sp"
+                            android:textSize="20sp"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -137,9 +137,9 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/blue_light"
-                app:cardCornerRadius="12dp"
+                android:layout_marginTop="@dimen/card_gap"
+                app:cardBackgroundColor="@color/primary_light"
+                app:cardCornerRadius="@dimen/card_radius"
                 app:cardElevation="2dp">
 
                 <LinearLayout
@@ -147,7 +147,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:padding="12dp">
+                    android:padding="@dimen/card_padding">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -164,8 +164,8 @@
                         android:layout_weight="1"
                         android:gravity="end"
                         android:text="¥ 0.00"
-                        android:textColor="@color/text_primary"
-                        android:textSize="18sp"
+                        android:textColor="@color/primary"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                 </LinearLayout>
@@ -175,7 +175,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/card_gap"
                 android:orientation="horizontal">
 
                 <!-- 添加支出按钮 -->
@@ -183,13 +183,13 @@
                     android:id="@+id/card_add_expense"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="@dimen/card_gap"
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?android:attr/selectableItemBackground"
                     app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="12dp"
+                    app:cardCornerRadius="@dimen/card_radius"
                     app:cardElevation="2dp">
 
                     <LinearLayout
@@ -197,7 +197,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="@dimen/card_padding">
 
                         <ImageView
                             android:layout_width="36dp"
@@ -210,7 +210,7 @@
                             android:layout_height="wrap_content"
                             android:text="添加支出"
                             android:textColor="@color/expense_text"
-                            android:textSize="12sp"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -221,13 +221,12 @@
                     android:id="@+id/card_add_income"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?android:attr/selectableItemBackground"
                     app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="12dp"
+                    app:cardCornerRadius="@dimen/card_radius"
                     app:cardElevation="2dp">
 
                     <LinearLayout
@@ -235,7 +234,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="@dimen/card_padding">
 
                         <ImageView
                             android:layout_width="36dp"
@@ -248,7 +247,7 @@
                             android:layout_height="wrap_content"
                             android:text="添加收入"
                             android:textColor="@color/income_text"
-                            android:textSize="12sp"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -261,19 +260,19 @@
                 android:id="@+id/card_budget"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/card_gap"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?android:attr/selectableItemBackground"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="12dp"
+                app:cardCornerRadius="@dimen/card_radius"
                 app:cardElevation="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="@dimen/card_padding">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -286,7 +285,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="@dimen/card_gap"
                         android:orientation="horizontal">
 
                         <LinearLayout
@@ -346,8 +345,8 @@
                         android:id="@+id/tv_budget_warning"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:padding="12dp"
+                        android:layout_marginTop="@dimen/card_gap"
+                        android:padding="@dimen/card_padding"
                         android:background="@drawable/edittext_background"
                         android:textColor="@color/red"
                         android:textSize="14sp"
@@ -361,16 +360,16 @@
                 android:id="@+id/card_budget_remaining_tip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/card_gap"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="12dp"
+                app:cardCornerRadius="@dimen/card_radius"
                 app:cardElevation="2dp">
 
                 <TextView
                     android:id="@+id/tv_budget_remaining_tip"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="12dp"
+                    android:padding="@dimen/card_padding"
                     android:textSize="14sp"
                     android:visibility="gone" />
 
@@ -381,16 +380,16 @@
                 android:id="@+id/card_balance_tip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/card_gap"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="12dp"
+                app:cardCornerRadius="@dimen/card_radius"
                 app:cardElevation="2dp">
 
                 <TextView
                     android:id="@+id/tv_balance_tip"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="12dp"
+                    android:padding="@dimen/card_padding"
                     android:textSize="14sp"
                     android:visibility="gone" />
 
