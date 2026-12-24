@@ -137,6 +137,18 @@ public final class CloudApiClient {
         });
     }
 
+    /** 只删除当前账号的云端备份，不影响账号登录态和本机数据。 */
+    public static void clearBackup(String token, Callback<Void> callback) {
+        EXECUTOR.execute(() -> {
+            try {
+                request("DELETE", "/api/finance/backup", null, token);
+                deliverSuccess(callback, null);
+            } catch (Exception e) {
+                deliverError(callback, e);
+            }
+        });
+    }
+
     private static JSONObject request(String method, String path, JSONObject body, String token)
             throws Exception {
         HttpURLConnection conn = null;

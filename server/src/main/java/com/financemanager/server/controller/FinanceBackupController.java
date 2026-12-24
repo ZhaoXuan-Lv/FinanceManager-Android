@@ -6,6 +6,7 @@ import com.financemanager.server.dto.FinanceBackupResponse;
 import com.financemanager.server.service.FinanceAuthService;
 import com.financemanager.server.service.FinanceBackupService;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,5 +38,13 @@ public class FinanceBackupController {
             @RequestHeader(value = "Authorization", required = false) String authorization) {
         Long userId = authService.requireUser(authorization).getId();
         return ApiResponse.ok(backupService.save(userId, request));
+    }
+
+    @DeleteMapping
+    public ApiResponse<Void> delete(
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        Long userId = authService.requireUser(authorization).getId();
+        backupService.delete(userId);
+        return ApiResponse.ok();
     }
 }

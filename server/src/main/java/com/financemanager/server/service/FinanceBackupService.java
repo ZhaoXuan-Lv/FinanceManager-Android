@@ -49,6 +49,11 @@ public class FinanceBackupService {
         return new FinanceBackupResponse(payload, now.format(TIME_FORMAT));
     }
 
+    @Transactional
+    public void delete(Long userId) {
+        backupMapper.deleteByUserId(userId);
+    }
+
     /**
      * 合并云端已有记录和本次上传记录：同一个 id 以本次上传为准，旧备份独有的 id 保留，
      * 本次上传独有的 id 追加；没有有效 id 的记录按内容去重。settings 以本次上传为准。

@@ -1,6 +1,7 @@
 package com.financemanager.server.mapper;
 
 import com.financemanager.server.entity.FinanceBackup;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -17,4 +18,7 @@ public interface FinanceBackupMapper {
             "ON DUPLICATE KEY UPDATE payload = VALUES(payload), updated_at = VALUES(updated_at)")
     int upsert(@Param("userId") Long userId, @Param("payload") String payload,
                @Param("updatedAt") LocalDateTime updatedAt);
+
+    @Delete("DELETE FROM t_finance_backup WHERE user_id = #{userId}")
+    int deleteByUserId(@Param("userId") Long userId);
 }

@@ -39,11 +39,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/** 更多页：云备份账号、CSV 导入导出、主题 / 货币设置、帮助与版本信息。 */
+/** 更多页：账号管理、云同步、本地 CSV 导入导出、主题 / 货币设置、帮助与版本信息。 */
 public class MoreFragment extends Fragment {
 
-    private MaterialCardView cardExport, cardImport, cardBackup, cardRestore;
-    private MaterialCardView cardSettings, cardHelp, cardAbout, cardClear;
+    private MaterialCardView cardExport, cardImport, cardSync;
+    private MaterialCardView cardSettings, cardHelp, cardAbout, cardClear, cardClearCloud;
     private MaterialCardView cardAccount;
     private TextView tvAccountStatus, tvAccountHint, tvVersion;
     private static final int REQUEST_CODE_IMPORT = 100;
@@ -93,12 +93,12 @@ public class MoreFragment extends Fragment {
         tvVersion = view.findViewById(R.id.tv_version);
         cardExport = view.findViewById(R.id.card_export);
         cardImport = view.findViewById(R.id.card_import);
-        cardBackup = view.findViewById(R.id.card_backup);
-        cardRestore = view.findViewById(R.id.card_restore);
+        cardSync = view.findViewById(R.id.card_sync);
         cardSettings = view.findViewById(R.id.card_settings);
         cardHelp = view.findViewById(R.id.card_help);
         cardAbout = view.findViewById(R.id.card_about);
         cardClear = view.findViewById(R.id.card_clear);
+        cardClearCloud = view.findViewById(R.id.card_clear_cloud);
     }
 
     private void setupListeners() {
@@ -117,12 +117,12 @@ public class MoreFragment extends Fragment {
             }
         });
         cardAccount.setOnClickListener(v -> handleAccountClick());
-        cardBackup.setOnClickListener(v -> handleCloudBackup());
-        cardRestore.setOnClickListener(v -> handleCloudRestore());
+        cardSync.setOnClickListener(v -> syncCloudData());
         cardSettings.setOnClickListener(v -> showSettings());
         cardHelp.setOnClickListener(v -> showHelp());
         cardAbout.setOnClickListener(v -> showAboutDialog());
-        cardClear.setOnClickListener(v -> clearAllData());
+        cardClear.setOnClickListener(v -> clearLocalData());
+        cardClearCloud.setOnClickListener(v -> clearCloudData());
     }
 
     private void updateAccountUi() {
@@ -133,11 +133,11 @@ public class MoreFragment extends Fragment {
             tvAccountStatus.setText("已登录：" + CloudSession.getUsername(requireContext()));
             String lastBackup = CloudSession.getLastBackupAt(requireContext());
             tvAccountHint.setText(lastBackup.isEmpty()
-                    ? "点击管理账号 · 尚未备份到云端"
-                    : "点击管理账号 · 上次备份 " + lastBackup);
+                    ? "点击管理账号 · 尚未同步到云端"
+                    : "点击管理账号 · 上次同步 " + lastBackup);
         } else {
             tvAccountStatus.setText("未登录");
-            tvAccountHint.setText("点击登录或注册，开启全量云备份");
+            tvAccountHint.setText("点击登录或注册，开启云端同步");
         }
     }
 
@@ -153,7 +153,7 @@ public class MoreFragment extends Fragment {
                 .setTitle("登录成功")
                 .setMessage("本机现有 " + allRecords.size()
                         + " 条记录。\n\n是否现在和云端数据合并？合并后两边都会保留所有记录（相同记录去重，只补不丢）。")
-                .setPositiveButton("立即合并", (dialog, which) -> handleCloudBackup())
+                .setPositiveButton("立即合并", (dialog, which) -> syncCloudData())
                 .setNegativeButton("稍后", null)
                 .show();
     }
@@ -165,9 +165,9 @@ public class MoreFragment extends Fragment {
         }
         String last = CloudSession.getLastBackupAt(requireContext());
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
-                .setTitle("云备份账号")
+                .setTitle("账号管理")
                 .setMessage("当前登录：" + CloudSession.getUsername(requireContext())
-                        + "\n上次备份：" + (last.isEmpty() ? "暂无" : last))
+                        + "\n上次同步：" + (last.isEmpty() ? "暂无" : last))
                 .setPositiveButton("退出登录", (dialog, which) -> logoutCloud())
                 .setNegativeButton("取消", null)
                 .show();
@@ -185,31 +185,15 @@ public class MoreFragment extends Fragment {
         if (CloudSession.isLoggedIn(requireContext())) {
             return true;
         }
-        showToast("请先登录云备份账号");
+        showToast("请先登录账号");
         startActivity(new Intent(requireContext(), LoginActivity.class));
         return false;
     }
 
     private void setCloudBusy(boolean busy) {
         cloudBusy = busy;
-        cardBackup.setEnabled(!busy);
-        cardRestore.setEnabled(!busy);
-    }
-
-    private void handleCloudBackup() {
-        syncCloudData();
-    }
-
-    private void handleCloudRestore() {
-        if (cloudBusy || !ensureCloudLogin()) {
-            return;
-        }
-        new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
-                .setTitle("合并云端与本机数据")
-                .setMessage("会把云端备份与本机记录合并：相同 ID 以本机为准，云端独有的记录补到本机，本机独有的记录上传到云端，两边都不会丢。\n\n确定开始合并吗？")
-                .setPositiveButton("开始合并", (dialog, which) -> syncCloudData())
-                .setNegativeButton("取消", null)
-                .show();
+        cardSync.setEnabled(!busy);
+        cardClearCloud.setEnabled(!busy);
     }
 
     private void syncCloudData() {
@@ -220,7 +204,7 @@ public class MoreFragment extends Fragment {
             final int beforeCount = allRecords.size();
             final String payload = BackupPayload.buildJson(requireContext(), allRecords);
             setCloudBusy(true);
-            showToast("正在合并云端与本机数据...");
+            showToast("正在云同步...");
             CloudApiClient.saveBackup(CloudSession.getToken(requireContext()), payload,
                     new CloudApiClient.Callback<CloudApiClient.BackupResult>() {
                         @Override
@@ -252,8 +236,39 @@ public class MoreFragment extends Fragment {
                         }
                     });
         } catch (JSONException e) {
-            showToast("生成备份失败：" + e.getMessage());
+            showToast("生成同步数据失败：" + e.getMessage());
         }
+    }
+
+    private void clearCloudData() {
+        if (cloudBusy || !ensureCloudLogin()) {
+            return;
+        }
+        new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
+                .setTitle("清除云端数据")
+                .setMessage("⚠️ 这会删除当前账号的云端备份数据，不会删除本机记录，也不会注销账号。\n\n确定要清除云端数据吗？")
+                .setPositiveButton("确认清除", (dialog, which) -> {
+                    setCloudBusy(true);
+                    showToast("正在清除云端数据...");
+                    CloudApiClient.clearBackup(CloudSession.getToken(requireContext()),
+                            new CloudApiClient.Callback<Void>() {
+                                @Override
+                                public void onSuccess(Void result) {
+                                    setCloudBusy(false);
+                                    CloudSession.setLastBackupAt(requireContext(), "");
+                                    updateAccountUi();
+                                    showToast("云端数据已清除，本机数据不受影响");
+                                }
+
+                                @Override
+                                public void onError(String message) {
+                                    setCloudBusy(false);
+                                    showToast("清除云端数据失败：" + message);
+                                }
+                            });
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private void showSettings() {
@@ -355,11 +370,11 @@ public class MoreFragment extends Fragment {
                         "2. 看明细：历史页支持搜索、查看详情、编辑和删除\n" +
                         "3. 做分析：统计页按日 / 月 / 年查看分类图表\n" +
                         "4. 管预算：首页「预算管理」设置每月预算\n" +
-                        "5. 导入导出：更多页支持 CSV 导出 / 导入\n" +
+                        "5. 本地导入导出：更多页支持「本地导出数据」/「本地导入数据」（CSV）\n" +
                         "6. 个性化：更多 →「主题与货币」，支持深色模式、7 种货币\n" +
-                        "7. 云备份 / 恢复：都会把云端与本机记录按 ID 合并，只补缺不删除（同 ID 以本机为准）\n" +
-                        "8. 登录后提醒是否立即合并云端与本机数据；云端或本机独有的记录都会保留\n" +
-                        "9. 清除数据：只清除本机记录与预算，不会删除云端备份\n\n" +
+                        "7. 云同步：把云端与本机记录按 ID 合并，只补缺不删除（同 ID 以本机为准）\n" +
+                        "8. 账号管理：登录 / 注册 / 退出登录；登录后提醒是否立即合并；清除云端数据只删云端备份\n" +
+                        "9. 清除本地数据：只清除本机记录与预算，不会删除云端备份\n\n" +
                         "有问题可以通过邮件联系开发者。")
                 .setPositiveButton("联系开发者", (dialog, which) -> {
                     contactDeveloper();
@@ -589,9 +604,9 @@ public class MoreFragment extends Fragment {
                         "• 记录收入和支出\n" +
                         "• 预算提醒、分类统计和图表\n" +
                         "• CSV 导入导出、主题与 7 种货币\n" +
-                        "• 登录注册与全量云端备份 / 恢复\n" +
+                        "• 账号管理与云端同步（按记录 ID 合并）\n" +
                         "• Room 本地数据库，数据优先保存在本机\n\n" +
-                        "FinanceManager 是一款本地优先的个人记账应用：不登录也能正常使用；登录云备份账号后，可将全部记录及预算、主题、货币设置备份到云端，换机时一键恢复。")
+                        "FinanceManager 是一款本地优先的个人记账应用：不登录也能正常使用；登录账号后，云同步会把本机与云端记录合并，两边独有的记录都保留并写回本机。")
                 .setPositiveButton("确定", null)
                 .setNegativeButton("分享应用", (dialog, which) -> {
                     Intent shareIntent = new Intent(Intent.ACTION_SEND);
@@ -603,11 +618,11 @@ public class MoreFragment extends Fragment {
                 .show();
     }
 
-    private void clearAllData() {
+    private void clearLocalData() {
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
-                .setTitle("清除所有数据")
-                .setMessage("⚠️  警告！\n\n" +
-                        "这将删除本机的全部记账记录和预算设置，但不会删除云端备份。\n" +
+                .setTitle("清除本地数据")
+                .setMessage("⚠️ 警告！\n\n" +
+                        "这将删除本机的全部记账记录和预算设置，不会影响云端备份。\n" +
                         "确定要继续吗？")
                 .setPositiveButton("删除", (dialog, which) -> {
                     try {
@@ -620,7 +635,7 @@ public class MoreFragment extends Fragment {
                                     .apply();
                         }
 
-                        showToast("所有数据已清除");
+                        showToast("本地数据已清除");
 
                         if (getActivity() != null) {
 

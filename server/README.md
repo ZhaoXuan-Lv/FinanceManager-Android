@@ -25,6 +25,7 @@ FinanceManager 的独立云服务：提供账号注册 / 登录和全量数据�
 | GET | `/api/finance/auth/me` | 当前登录用户 |
 | GET | `/api/finance/backup` | 读取当前账号的累计备份 |
 | PUT | `/api/finance/backup` | 上传本机全量备份，按记录 id 与云端已有备份合并后保存，返回合并结果 |
+| DELETE | `/api/finance/backup` | 清除当前账号的云端备份，不影响账号和本机记录 |
 
 除注册 / 登录外，接口都需要 `Authorization: Bearer <token>`。
 
