@@ -1,6 +1,7 @@
 # FinanceManager 个人记账 App
 
-> 当前版本：**1.1.0**（versionCode 2）
+> 当前版本：**1.1.0**（versionCode 2）  
+> 📱 **下载 APK**：<https://github.com/ZhaoXuan-Lv/FinanceManager-Android/releases/latest>
 
 一个包含 **Android 客户端**（`app/`）与 **独立云备份后端**（`server/`，Spring Boot + MySQL）的个人记账项目：记录收入 / 支出、设置月度预算、查看分类统计图表、搜索历史记录，并支持 CSV 数据导入导出、深色模式与多币种符号设置。
 
