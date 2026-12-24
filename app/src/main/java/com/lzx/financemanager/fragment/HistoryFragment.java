@@ -107,7 +107,14 @@ public class HistoryFragment extends Fragment {
     }
 
     private int getSpanCount() {
-        return getResources().getConfiguration().screenWidthDp >= 600 ? 2 : 1;
+        return spanCountForWidth(getResources().getConfiguration().screenWidthDp);
+    }
+
+    private int spanCountForWidth(int widthDp) {
+        if (widthDp >= 1000) {
+            return 3;
+        }
+        return widthDp >= 600 ? 2 : 1;
     }
 
     @Override
@@ -115,7 +122,7 @@ public class HistoryFragment extends Fragment {
         super.onConfigurationChanged(newConfig);
         if (rvRecords != null && rvRecords.getLayoutManager() instanceof GridLayoutManager) {
             GridLayoutManager manager = (GridLayoutManager) rvRecords.getLayoutManager();
-            manager.setSpanCount(newConfig.screenWidthDp >= 600 ? 2 : 1);
+            manager.setSpanCount(spanCountForWidth(newConfig.screenWidthDp));
         }
     }
 

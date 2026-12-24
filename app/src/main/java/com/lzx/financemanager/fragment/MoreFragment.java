@@ -48,6 +48,9 @@ public class MoreFragment extends Fragment {
     private TextView tvAccountStatus, tvAccountHint, tvVersion;
     private static final int REQUEST_CODE_IMPORT = 100;
     private static final int REQUEST_CODE_PERMISSION = 101;
+    private static final int PENDING_ACTION_NONE = 0;
+    private static final int PENDING_ACTION_EXPORT = 1;
+    private static final int PENDING_ACTION_IMPORT = 2;
     private static final String PREFS_NAME = "theme_prefs";
     private static final String THEME_KEY = "theme_mode";
     private static final String CURRENCY_KEY = "currency_code";
@@ -55,6 +58,7 @@ public class MoreFragment extends Fragment {
     private RecordViewModel recordViewModel;
     private List<Record> allRecords = new ArrayList<>();
     private boolean cloudBusy = false;
+    private int pendingStorageAction = PENDING_ACTION_NONE;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -106,6 +110,7 @@ public class MoreFragment extends Fragment {
             if (checkPermission()) {
                 exportData();
             } else {
+                pendingStorageAction = PENDING_ACTION_EXPORT;
                 requestPermission();
             }
         });
@@ -113,6 +118,7 @@ public class MoreFragment extends Fragment {
             if (checkPermission()) {
                 importData();
             } else {
+                pendingStorageAction = PENDING_ACTION_IMPORT;
                 requestPermission();
             }
         });
@@ -567,11 +573,12 @@ public class MoreFragment extends Fragment {
     }
 
     private boolean checkPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return ContextCompat.checkSelfPermission(requireContext(),
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        // Android 10+ 导出到应用专属目录，导入使用系统文件选择器，都不需要存储权限。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return true;
         }
-        return true;
+        return ContextCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
     }
 
     private void requestPermission() {
@@ -585,8 +592,14 @@ public class MoreFragment extends Fragment {
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_CODE_PERMISSION) {
+            int pendingAction = pendingStorageAction;
+            pendingStorageAction = PENDING_ACTION_NONE;
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                showToast("权限已授予");
+                if (pendingAction == PENDING_ACTION_EXPORT) {
+                    exportData();
+                } else if (pendingAction == PENDING_ACTION_IMPORT) {
+                    importData();
+                }
             } else {
                 showToast("需要存储权限才能导出导入数据");
             }

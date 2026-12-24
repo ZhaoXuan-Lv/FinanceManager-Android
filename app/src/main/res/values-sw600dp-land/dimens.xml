@@ -7,4 +7,6 @@
     <dimen name="card_radius">16dp</dimen>
     <dimen name="section_gap">24dp</dimen>
     <dimen name="chart_height">240dp</dimen>
+    <!-- 横屏平板不居中留白，内容区左右占满 -->
+    <dimen name="content_max_width">1600dp</dimen>
 </resources>
