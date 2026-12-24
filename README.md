@@ -1,6 +1,6 @@
 # FinanceManager 个人记账 App
 
-> 当前版本：**1.2.0**（versionCode 6）  
+> 当前版本：**1.2.1**（versionCode 7）  
 > 📱 **下载 APK**：<https://github.com/ZhaoXuan-Lv/FinanceManager-Android/releases/latest>
 
 一个包含 **Android 客户端**（`app/`）与 **独立云备份后端**（`server/`，Spring Boot + MySQL）的个人记账项目：记录收入 / 支出、设置月度预算、查看分类统计图表、搜索历史记录，并支持 CSV 数据导入导出、深色模式与多币种符号设置。
@@ -15,7 +15,7 @@
 - **明细**：记录列表、关键词搜索、按日期排序、查看详情、编辑、删除
 - **统计**：按日 / 月 / 年切换维度，收入与支出分类柱状图、分类占比（MPAndroidChart）
 - **设置**：跟随系统 / 浅色 / 深色主题，货币符号（CNY、USD、EUR、GBP、JPY、KRW、HKD）
-- **界面 / 平板自适应**：浅色与深色两套舒适色板（中性正文色 + 低饱和蓝色强调）；统一卡片圆角、间距和矢量图标；`sw600dp` 下内容居中限宽 900dp、登录页 520dp 窄栏、历史记录两列网格
+- **界面 / 平板自适应**：浅色与深色两套舒适色板（中性正文色 + 低饱和蓝色强调）；统一卡片圆角、间距和矢量图标；四个主页面共用居中标题 MaterialToolbar + 1dp 细分隔线（平板顶栏/底栏铺满宽度）；`sw600dp` 下内容居中限宽 900dp、登录页 520dp 窄栏、历史记录两列网格
 - **数据管理**：本地导出数据 / 本地导入数据（CSV）、清除本地数据、清除云端数据、关于与帮助
 - **数据层**：Room 持久化 + Repository + ViewModel + LiveData；首次启动会把旧版 SharedPreferences 中的记录自动迁移到 Room
 - **云账号**：登录 / 注册 / 退出登录；登录态用随机 Bearer token，服务端只保存 token 的 SHA-256，30 天过期

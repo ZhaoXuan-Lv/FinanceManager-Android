@@ -73,7 +73,7 @@ public class HomeFragment extends Fragment {
         updateBudgetDisplay();
 
         if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).setToolbarTitle("个人记账与财务管理");
+            ((MainActivity) getActivity()).setToolbarTitle("记账首页");
         }
     }
 

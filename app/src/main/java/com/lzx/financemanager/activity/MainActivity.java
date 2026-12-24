@@ -4,7 +4,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.MenuItem;
-import android.content.res.ColorStateList;
+import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -25,7 +25,7 @@ public class MainActivity extends AppCompatActivity {
 
     private BottomNavigationView bottomNavigationView;
     private Toolbar toolbar;
-    private String currentTitle = "个人记账与财务管理";
+    private String currentTitle = "记账首页";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,10 +41,11 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             navigateToFragment(new HomeFragment(), false);
-
-            setToolbarTitle("个人记账与财务管理");
+            setToolbarTitle("记账首页");
         }
 
+        getSupportFragmentManager().addOnBackStackChangedListener(this::applyToolbarForCurrentFragment);
+        applyToolbarForCurrentFragment();
         updateToolbarColors();
     }
 
@@ -57,10 +58,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-
-        setToolbarTitle(currentTitle);
-
-        updateToolbarColors();
+        applyToolbarForCurrentFragment();
     }
 
     @Override
@@ -82,49 +80,37 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void updateToolbarColors() {
-        int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-
-        if (nightModeFlags == Configuration.UI_MODE_NIGHT_YES) {
-
-            toolbar.setBackgroundColor(ContextCompat.getColor(this, R.color.card_background_dark));
-            toolbar.setTitleTextColor(ContextCompat.getColor(this, R.color.text_primary_dark));
-
-            updateBottomNavigationColors(true);
-        } else {
-
-            toolbar.setBackgroundColor(ContextCompat.getColor(this, R.color.white));
-            toolbar.setTitleTextColor(ContextCompat.getColor(this, R.color.text_primary));
-
-            updateBottomNavigationColors(false);
+    /** 四个主页面共用同一个顶部栏；添加 / 编辑记录页使用自己的返回工具栏。 */
+    private void applyToolbarForCurrentFragment() {
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (current == null || toolbar == null) {
+            return;
         }
+        if (current instanceof AddRecordFragment) {
+            toolbar.setVisibility(View.GONE);
+            return;
+        }
+        toolbar.setVisibility(View.VISIBLE);
+        if (current instanceof HistoryFragment) {
+            setToolbarTitle("历史记录");
+        } else if (current instanceof StatisticsFragment) {
+            setToolbarTitle("统计");
+        } else if (current instanceof MoreFragment) {
+            setToolbarTitle("更多");
+        } else {
+            setToolbarTitle("记账首页");
+        }
+        updateToolbarColors();
     }
 
-    private void updateBottomNavigationColors(boolean isDarkMode) {
+    private void updateToolbarColors() {
+        if (toolbar != null) {
+            toolbar.setTitleTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        }
         if (bottomNavigationView != null) {
-            if (isDarkMode) {
-
-                bottomNavigationView.setBackgroundColor(ContextCompat.getColor(this, R.color.card_background_dark));
-
-                int[][] states = new int[][] {
-                        new int[] { android.R.attr.state_checked },
-                        new int[] { -android.R.attr.state_checked }
-                };
-                int[] colors = new int[] {
-                        ContextCompat.getColor(this, R.color.primary),
-                        ContextCompat.getColor(this, R.color.gray_light)
-                };
-                ColorStateList colorStateList = new ColorStateList(states, colors);
-
-                bottomNavigationView.setItemIconTintList(colorStateList);
-                bottomNavigationView.setItemTextColor(colorStateList);
-            } else {
-
-                bottomNavigationView.setBackgroundColor(ContextCompat.getColor(this, R.color.white));
-
-                bottomNavigationView.setItemIconTintList(ContextCompat.getColorStateList(this, R.color.bottom_nav_color));
-                bottomNavigationView.setItemTextColor(ContextCompat.getColorStateList(this, R.color.bottom_nav_color));
-            }
+            bottomNavigationView.setBackgroundColor(ContextCompat.getColor(this, R.color.card_background));
+            bottomNavigationView.setItemIconTintList(ContextCompat.getColorStateList(this, R.color.bottom_nav_color));
+            bottomNavigationView.setItemTextColor(ContextCompat.getColorStateList(this, R.color.bottom_nav_color));
         }
     }
 
@@ -134,51 +120,25 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                         int itemId = item.getItemId();
-                        Fragment fragment = null;
-                        boolean shouldHideToolbar = false;
-
+                        Fragment fragment;
                         if (itemId == R.id.nav_home) {
                             fragment = new HomeFragment();
-                            shouldHideToolbar = false;
                         } else if (itemId == R.id.nav_history) {
                             fragment = new HistoryFragment();
-                            shouldHideToolbar = true;
                         } else if (itemId == R.id.nav_statistics) {
                             fragment = new StatisticsFragment();
-                            shouldHideToolbar = true;
                         } else if (itemId == R.id.nav_more) {
                             fragment = new MoreFragment();
-                            shouldHideToolbar = false;
+                        } else {
+                            return false;
                         }
 
-                        if (fragment != null) {
-
-                            if (shouldHideToolbar) {
-
-                                if (toolbar != null) {
-                                    toolbar.setVisibility(android.view.View.GONE);
-                                }
-                            } else {
-
-                                if (toolbar != null) {
-                                    toolbar.setVisibility(android.view.View.VISIBLE);
-                                }
-
-                                if (itemId == R.id.nav_home) {
-                                    setToolbarTitle("个人记账与财务管理");
-                                } else if (itemId == R.id.nav_more) {
-                                    setToolbarTitle("更多");
-                                }
-                                updateToolbarColors();
-                            }
-
-                            FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-                            transaction.setTransition(FragmentTransaction.TRANSIT_NONE);
-                            transaction.replace(R.id.fragment_container, fragment);
-                            transaction.commitNow();
-                            return true;
-                        }
-                        return false;
+                        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+                        transaction.setTransition(FragmentTransaction.TRANSIT_NONE);
+                        transaction.replace(R.id.fragment_container, fragment);
+                        transaction.commitNow();
+                        applyToolbarForCurrentFragment();
+                        return true;
                     }
                 });
     }

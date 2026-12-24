@@ -69,10 +69,8 @@
     </style>
 
     <style name="ToolbarTitleStyle">
-        <item name="android:textSize">20sp</item>
+        <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:gravity">start</item>
-        <item name="android:layout_gravity">start</item>
     </style>
 </resources>
