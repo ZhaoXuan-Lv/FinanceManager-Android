@@ -55,6 +55,6 @@ docker compose up -d --build
 
 - `records` 按 `id` 合并：同一个 id 以本次上传为准；云端旧备份独有的记录保留，本次上传独有的记录追加
 - 没有有效 id 的记录按内容（title / amount / category / date / type）去重
-- `settings` 以本次上传为准
+- 其他 `settings` 以本次上传为准；但 `monthlyBudget` 为 0（未设置）时不会覆盖云端已有的正预算，上传正数预算时才覆盖
 - 合并结果仍保存在 `t_finance_backup` 的同一行，不创建历史版本
 - 因为只合并、不删除，本机删除的记录不会从云端删除，之后恢复时可能再次补回本机

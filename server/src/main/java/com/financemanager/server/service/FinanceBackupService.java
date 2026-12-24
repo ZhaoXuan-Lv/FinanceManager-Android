@@ -56,7 +56,8 @@ public class FinanceBackupService {
 
     /**
      * 合并云端已有记录和本次上传记录：同一个 id 以本次上传为准，旧备份独有的 id 保留，
-     * 本次上传独有的 id 追加；没有有效 id 的记录按内容去重。settings 以本次上传为准。
+     * 本次上传独有的 id 追加；没有有效 id 的记录按内容去重。其他 settings 以本次上传为准，
+     * 但 monthlyBudget 为 0（未设置）时保留云端已有的正预算，避免新设备空预算冲掉旧预算。
      */
     private String mergePayloads(String existingPayload, String incomingPayload) {
         try {
@@ -74,6 +75,16 @@ public class FinanceBackupService {
                 mergedRecords.add(record);
             }
             mergedRoot.set("records", mergedRecords);
+            JsonNode incomingSettings = mergedRoot.get("settings");
+            JsonNode existingSettings = existingRoot.get("settings");
+            if (incomingSettings instanceof ObjectNode && existingSettings instanceof ObjectNode) {
+                double incomingBudget = incomingSettings.path("monthlyBudget").asDouble(0);
+                double existingBudget = existingSettings.path("monthlyBudget").asDouble(0);
+                if (incomingBudget <= 0 && existingBudget > 0) {
+                    ((ObjectNode) incomingSettings).set("monthlyBudget",
+                            existingSettings.get("monthlyBudget"));
+                }
+            }
             return objectMapper.writeValueAsString(mergedRoot);
         } catch (Exception e) {
             throw new BusinessException(500, "备份数据格式异常，未覆盖现有备份");
