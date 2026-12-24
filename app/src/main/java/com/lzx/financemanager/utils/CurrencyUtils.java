@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import com.lzx.financemanager.FinanceApplication;
 
+/** 读取主题偏好中的货币代码，负责货币符号和金额格式化。 */
 public class CurrencyUtils {
     private static final String PREFS_NAME = "theme_prefs";
     private static final String CURRENCY_KEY = "currency_code";

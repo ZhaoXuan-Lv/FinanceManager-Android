@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/** 统计页：按日 / 月 / 年 / 全部维度汇总分类金额，切换查看支出或收入柱状图。 */
 public class StatisticsFragment extends Fragment {
 
     private BarChart chartExpense, chartIncome;
@@ -61,8 +62,8 @@ public class StatisticsFragment extends Fragment {
     }
 
     private StatisticsMode currentMode = StatisticsMode.MONTHLY;
-    private ChartType currentChartType = ChartType.EXPENSE; // 默认显示支出
-    private Calendar selectedCalendar = Calendar.getInstance(); // 用户选择的日期
+    private ChartType currentChartType = ChartType.EXPENSE;
+    private Calendar selectedCalendar = Calendar.getInstance();
     private RecordViewModel recordViewModel;
     private List<Record> allRecords = new ArrayList<>();
 
@@ -104,7 +105,6 @@ public class StatisticsFragment extends Fragment {
         btnShowExpense = view.findViewById(R.id.btn_show_expense);
         btnShowIncome = view.findViewById(R.id.btn_show_income);
 
-        // 设置按钮点击事件
         btnDaily.setOnClickListener(v -> switchMode(StatisticsMode.DAILY));
         btnMonthly.setOnClickListener(v -> switchMode(StatisticsMode.MONTHLY));
         btnYearly.setOnClickListener(v -> switchMode(StatisticsMode.YEARLY));
@@ -113,17 +113,15 @@ public class StatisticsFragment extends Fragment {
         btnShowExpense.setOnClickListener(v -> switchChartType(ChartType.EXPENSE));
         btnShowIncome.setOnClickListener(v -> switchChartType(ChartType.INCOME));
 
-        // 默认选中按月统计
         updateButtonStates();
         updateChartTypeButtons();
         updateDateDisplay();
     }
 
     private void setupCharts() {
-        // 设置支出图表
+
         setupBarChart(chartExpense, "支出分类统计");
 
-        // 设置收入图表
         setupBarChart(chartIncome, "收入分类统计");
     }
 
@@ -137,41 +135,35 @@ public class StatisticsFragment extends Fragment {
         chart.setScaleEnabled(false);
         chart.setFitBars(true);
 
-        // 根据主题设置文字颜色
         int textColor = ContextCompat.getColor(requireContext(), R.color.text_primary);
 
-        // 设置 X 轴（底部的分类名称）
         XAxis xAxis = chart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setDrawGridLines(false);
         xAxis.setGranularity(1f);
         xAxis.setTextColor(textColor);
         xAxis.setTextSize(10f);
-        xAxis.setLabelRotationAngle(-45f); // 旋转标签避免重叠
+        xAxis.setLabelRotationAngle(-45f);
 
-        // 设置左侧 Y 轴（金额）
         YAxis leftAxis = chart.getAxisLeft();
         leftAxis.setDrawGridLines(true);
         leftAxis.setAxisMinimum(0f);
         leftAxis.setTextColor(textColor);
         leftAxis.setTextSize(10f);
 
-        // 禁用右侧 Y 轴
         YAxis rightAxis = chart.getAxisRight();
         rightAxis.setEnabled(false);
 
-        // 禁用图例
         chart.getLegend().setEnabled(false);
     }
 
     private void updateData() {
         Log.d("StatisticsFragment", "updateData start, currentMode: " + currentMode + ", currentChartType: " + currentChartType);
 
-        // 根据统计模式和图表类型获取数据
         String modeText = getDateDisplayText();
 
         if (currentChartType == ChartType.EXPENSE) {
-            // 显示支出图表
+
             Log.d("StatisticsFragment", "Getting expense data");
             Map<String, Double> expenseData = getStatisticsByMode("expense");
 
@@ -189,7 +181,7 @@ public class StatisticsFragment extends Fragment {
 
             updateChart(chartExpense, expenseData, expenseTotal, "支出分类统计");
         } else {
-            // 显示收入图表
+
             Log.d("StatisticsFragment", "Getting income data");
             Map<String, Double> incomeData = getStatisticsByMode("income");
 
@@ -211,7 +203,6 @@ public class StatisticsFragment extends Fragment {
         Log.d("StatisticsFragment", "updateData completed");
     }
 
-    // 切换统计模式
     private void switchMode(StatisticsMode mode) {
         Log.d("StatisticsFragment", "switchMode: " + mode);
         currentMode = mode;
@@ -224,7 +215,6 @@ public class StatisticsFragment extends Fragment {
         Log.d("StatisticsFragment", "switchMode completed");
     }
 
-    // 切换图表类型
     private void switchChartType(ChartType type) {
         Log.d("StatisticsFragment", "switchChartType: " + type);
         currentChartType = type;
@@ -233,7 +223,6 @@ public class StatisticsFragment extends Fragment {
         Log.d("StatisticsFragment", "switchChartType completed");
     }
 
-    // 更新按钮状态
     private void updateButtonStates() {
         Log.d("StatisticsFragment", "updateButtonStates start");
 
@@ -246,35 +235,30 @@ public class StatisticsFragment extends Fragment {
         int grayColor = Color.GRAY;
         Log.d("StatisticsFragment", "Got primary color: " + primaryColor);
 
-        // 按日按钮
         if (currentMode == StatisticsMode.DAILY) {
             btnDaily.setStrokeColor(android.content.res.ColorStateList.valueOf(primaryColor));
         } else {
             btnDaily.setStrokeColor(android.content.res.ColorStateList.valueOf(grayColor));
         }
 
-        // 按月按钮
         if (currentMode == StatisticsMode.MONTHLY) {
             btnMonthly.setStrokeColor(android.content.res.ColorStateList.valueOf(primaryColor));
         } else {
             btnMonthly.setStrokeColor(android.content.res.ColorStateList.valueOf(grayColor));
         }
 
-        // 按年按钮
         if (currentMode == StatisticsMode.YEARLY) {
             btnYearly.setStrokeColor(android.content.res.ColorStateList.valueOf(primaryColor));
         } else {
             btnYearly.setStrokeColor(android.content.res.ColorStateList.valueOf(grayColor));
         }
 
-        // 总计按钮
         if (currentMode == StatisticsMode.TOTAL) {
             btnTotal.setStrokeColor(android.content.res.ColorStateList.valueOf(primaryColor));
         } else {
             btnTotal.setStrokeColor(android.content.res.ColorStateList.valueOf(grayColor));
         }
 
-        // 总计模式下隐藏日期选择
         if (currentMode == StatisticsMode.TOTAL) {
             layoutDateSelector.setVisibility(View.GONE);
         } else {
@@ -283,7 +267,6 @@ public class StatisticsFragment extends Fragment {
         Log.d("StatisticsFragment", "updateButtonStates end");
     }
 
-    // 更新图表类型按钮状态
     private void updateChartTypeButtons() {
         Log.d("StatisticsFragment", "updateChartTypeButtons start");
 
@@ -295,14 +278,12 @@ public class StatisticsFragment extends Fragment {
         int primaryColor = ContextCompat.getColor(requireContext(), R.color.primary);
         int grayColor = Color.GRAY;
 
-        // 支出按钮
         if (currentChartType == ChartType.EXPENSE) {
             btnShowExpense.setStrokeColor(android.content.res.ColorStateList.valueOf(primaryColor));
         } else {
             btnShowExpense.setStrokeColor(android.content.res.ColorStateList.valueOf(grayColor));
         }
 
-        // 收入按钮
         if (currentChartType == ChartType.INCOME) {
             btnShowIncome.setStrokeColor(android.content.res.ColorStateList.valueOf(primaryColor));
         } else {
@@ -312,7 +293,6 @@ public class StatisticsFragment extends Fragment {
         Log.d("StatisticsFragment", "updateChartTypeButtons end");
     }
 
-    // 根据统计模式获取数据
     private Map<String, Double> getStatisticsByMode(String type) {
         Map<String, Double> result = new HashMap<>();
 
@@ -320,7 +300,6 @@ public class StatisticsFragment extends Fragment {
             return result;
         }
 
-        // 总计模式：统计所有记录
         if (currentMode == StatisticsMode.TOTAL) {
             for (Record record : allRecords) {
                 if (record.getType().equals(type)) {
@@ -332,7 +311,6 @@ public class StatisticsFragment extends Fragment {
             return result;
         }
 
-        // 其他模式：根据日期过滤
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
 
         for (Record record : allRecords) {
@@ -373,24 +351,20 @@ public class StatisticsFragment extends Fragment {
         return result;
     }
 
-    // 判断是否为同一天
     private boolean isSameDay(Calendar cal1, Calendar cal2) {
         return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
                 cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
     }
 
-    // 判断是否为同一月
     private boolean isSameMonth(Calendar cal1, Calendar cal2) {
         return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
                 cal1.get(Calendar.MONTH) == cal2.get(Calendar.MONTH);
     }
 
-    // 判断是否为同一年
     private boolean isSameYear(Calendar cal1, Calendar cal2) {
         return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR);
     }
 
-    // 更新图表
     private void updateChart(BarChart chart, Map<String, Double> data, double total, String title) {
         try {
             Log.d("StatisticsFragment", "updateChart start: " + title + ", data size: " + data.size());
@@ -405,11 +379,9 @@ public class StatisticsFragment extends Fragment {
             List<Integer> colors = new ArrayList<>();
             final List<String> labels = new ArrayList<>();
 
-            // 将数据转换为列表并按值排序（从大到小）
             List<Map.Entry<String, Double>> sortedEntries = new ArrayList<>(data.entrySet());
             sortedEntries.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
 
-            // 创建条目和颜色
             int index = 0;
             for (Map.Entry<String, Double> entry : sortedEntries) {
                 entries.add(new BarEntry(index, entry.getValue().floatValue()));
@@ -429,11 +401,9 @@ public class StatisticsFragment extends Fragment {
             dataSet.setColors(colors);
             dataSet.setValueTextSize(9f);
 
-            // 根据主题设置文字颜色
             int textColor = ContextCompat.getColor(requireContext(), R.color.text_primary);
             dataSet.setValueTextColor(textColor);
 
-            // 显示金额和百分比（分两行显示）
             dataSet.setValueFormatter(new ValueFormatter() {
                 @Override
                 public String getBarLabel(BarEntry barEntry) {
@@ -443,13 +413,11 @@ public class StatisticsFragment extends Fragment {
                 }
             });
 
-            // 启用绘制值
             dataSet.setDrawValues(true);
 
             BarData barData = new BarData(dataSet);
             barData.setBarWidth(0.8f);
 
-            // 设置 X 轴标签
             XAxis xAxis = chart.getXAxis();
             xAxis.setValueFormatter(new ValueFormatter() {
                 @Override
@@ -462,7 +430,6 @@ public class StatisticsFragment extends Fragment {
                 }
             });
 
-            // 设置自定义渲染器以支持多行文本
             chart.setRenderer(new MultiLineBarChartRenderer(chart, chart.getAnimator(), chart.getViewPortHandler()));
 
             chart.setData(barData);
@@ -505,7 +472,6 @@ public class StatisticsFragment extends Fragment {
         return colors[index % colors.length];
     }
 
-    // 更新日期显示
     private void updateDateDisplay() {
         Log.d("StatisticsFragment", "updateDateDisplay start, currentMode: " + currentMode);
         String dateText = "";
@@ -538,7 +504,6 @@ public class StatisticsFragment extends Fragment {
         }
     }
 
-    // 获取日期显示文本（用于标题）
     private String getDateDisplayText() {
         Log.d("StatisticsFragment", "getDateDisplayText start, currentMode: " + currentMode);
         String prefix = "";
@@ -571,7 +536,6 @@ public class StatisticsFragment extends Fragment {
         }
     }
 
-    // 显示日期选择器
     private void showDatePicker() {
         Log.d("StatisticsFragment", "showDatePicker called");
 
@@ -596,7 +560,7 @@ public class StatisticsFragment extends Fragment {
         Log.d("StatisticsFragment", "DatePicker shown");
     }
 
-    // 自定义渲染器，支持多行文本显示
+    /** 自定义柱状图渲染器：分类名称过长时按两行绘制 X 轴标签。 */
     private static class MultiLineBarChartRenderer extends BarChartRenderer {
 
         public MultiLineBarChartRenderer(BarDataProvider chart, com.github.mikephil.charting.animation.ChartAnimator animator, ViewPortHandler viewPortHandler) {
@@ -605,15 +569,13 @@ public class StatisticsFragment extends Fragment {
 
         @Override
         public void drawValue(Canvas c, String valueText, float x, float y, int color) {
-            // 分割文本为多行
+
             String[] lines = valueText.split("\n");
 
             mValuePaint.setColor(color);
 
-            // 计算行高
             float lineHeight = Utils.calcTextHeight(mValuePaint, "1") + 2;
 
-            // 从上往下绘制每一行
             float startY = y - (lines.length - 1) * lineHeight / 2;
 
             for (int i = 0; i < lines.length; i++) {

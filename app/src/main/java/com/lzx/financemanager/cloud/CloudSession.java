@@ -3,9 +3,7 @@ package com.lzx.financemanager.cloud;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/**
- * 本地保存云备份账号的登录态（只存 token 与用户名，不存密码）。
- */
+/** 保存云账号登录态（token、用户名、用户 ID），不保存密码。 */
 public final class CloudSession {
     private static final String PREFS_NAME = "cloud_session";
     private static final String KEY_TOKEN = "token";

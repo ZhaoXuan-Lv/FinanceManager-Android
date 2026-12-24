@@ -18,10 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * FinanceManager 的云账号 / 云备份 API 客户端。
- * 服务器：http://123.206.214.136（与二手平台同一个 Spring Boot 后端）。
- */
+/** 云账号与数据备份 API 客户端；网络请求在后台线程执行，结果回调到主线程。 */
 public final class CloudApiClient {
     public static final String BASE_URL = "http://123.206.214.136";
 
@@ -89,9 +86,7 @@ public final class CloudApiClient {
         });
     }
 
-    /**
-     * 退出登录：请求失败也不阻塞本地退出。
-     */
+    /** 退出登录：后台尝试注销 token，不阻塞本地清理。 */
     public static void logout(String token) {
         if (token == null || token.isEmpty()) {
             return;
@@ -100,7 +95,7 @@ public final class CloudApiClient {
             try {
                 request("POST", "/api/finance/auth/logout", null, token);
             } catch (Exception ignored) {
-                // 本地 token 已经被清除；服务端 token 会在 30 天后过期
+
             }
         });
     }

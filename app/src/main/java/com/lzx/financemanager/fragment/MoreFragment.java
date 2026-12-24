@@ -39,6 +39,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/** 更多页：云备份账号、CSV 导入导出、主题 / 货币设置、帮助与版本信息。 */
 public class MoreFragment extends Fragment {
 
     private MaterialCardView cardExport, cardImport, cardBackup, cardRestore;
@@ -123,7 +124,6 @@ public class MoreFragment extends Fragment {
         cardClear.setOnClickListener(v -> clearAllData());
     }
 
-    // ==================== 云备份账号与数据备份 ====================
     private void updateAccountUi() {
         if (tvAccountStatus == null) {
             return;
@@ -261,7 +261,6 @@ public class MoreFragment extends Fragment {
         }
     }
 
-    // ==================== 主题设置功能 ====================
     private void showSettings() {
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                 .setTitle("设置")
@@ -307,15 +306,12 @@ public class MoreFragment extends Fragment {
                             break;
                     }
 
-                    // 保存主题设置
                     SharedPreferences.Editor editor = prefs.edit();
                     editor.putInt(THEME_KEY, selectedMode);
                     editor.apply();
 
-                    // 立即应用主题
                     AppCompatDelegate.setDefaultNightMode(selectedMode);
 
-                    // 强制重新创建Activity以确保所有界面都更新
                     if (getActivity() != null) {
                         getActivity().recreate();
                     }
@@ -332,7 +328,7 @@ public class MoreFragment extends Fragment {
 
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, 0);
         String currentCurrency = prefs.getString(CURRENCY_KEY, "CNY");
-        
+
         int checkedItem = 0;
         for (int i = 0; i < currencyCodes.length; i++) {
             if (currencyCodes[i].equals(currentCurrency)) {
@@ -348,15 +344,10 @@ public class MoreFragment extends Fragment {
                     SharedPreferences.Editor editor = prefs.edit();
                     editor.putString(CURRENCY_KEY, selected);
                     editor.apply();
-                    
+
                     dialog.dismiss();
                     showToast("货币已设置为: " + currencies[which]);
-                    
-                    // 如果需要刷新界面（尽管需求说不改其他，但设置通常需要刷新生效，
-                    // 这里由于不确定其他地方如何使用，暂不强制重建Activity，
-                    // 除非用户明确要求"应用"到整个app，但"完善功能"通常包括让它生效。
-                    // 鉴于目前没有代码读取这个设置，强制刷新也没用。
-                    // 保存即完成任务 "完善更多界面的货币单位功能"。
+
                 })
                 .setNegativeButton("取消", null)
                 .show();
@@ -374,7 +365,6 @@ public class MoreFragment extends Fragment {
                         "7. 云备份：更多 →「云备份账号」登录 / 注册，再点「备份数据」\n" +
                         "8. 云端恢复：点「恢复数据」并确认，会用云端备份覆盖当前记录和设置\n" +
                         "9. 清除数据：只清除本机记录与预算，不会删除云端备份\n\n" +
-                        "账号只用于 FinanceManager 云备份，与二手平台账号相互独立。\n" +
                         "有问题可以通过邮件联系开发者。")
                 .setPositiveButton("联系开发者", (dialog, which) -> {
                     contactDeveloper();
@@ -404,13 +394,12 @@ public class MoreFragment extends Fragment {
         }
     }
 
-    // ==================== 导出数据功能 ====================
     private void exportData() {
         StringBuilder sb = new StringBuilder();
         sb.append("类型,金额,分类,日期,备注\n");
 
         for (com.lzx.financemanager.model.Record record : allRecords) {
-            // 处理字段中的逗号
+
             String title = record.getTitle().contains(",") ?
                     "\"" + record.getTitle() + "\"" : record.getTitle();
             String category = record.getCategory().contains(",") ?
@@ -424,17 +413,16 @@ public class MoreFragment extends Fragment {
         }
 
         try {
-            // 创建文件名
+
             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
             String fileName = "finance_data_" + timeStamp + ".csv";
 
-            // 创建保存目录
             File exportDir;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                // Android 10及以上使用应用专属目录
+
                 exportDir = new File(requireContext().getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "Exports");
             } else {
-                // Android 10以下使用公共目录
+
                 exportDir = new File(Environment.getExternalStoragePublicDirectory(
                         Environment.DIRECTORY_DOCUMENTS), "FinanceManager/Exports");
             }
@@ -448,7 +436,6 @@ public class MoreFragment extends Fragment {
             fos.write(sb.toString().getBytes("UTF-8"));
             fos.close();
 
-            // 分享文件
             Uri fileUri = FileProvider.getUriForFile(requireContext(),
                     requireContext().getPackageName() + ".provider", file);
 
@@ -468,13 +455,11 @@ public class MoreFragment extends Fragment {
         }
     }
 
-    // ==================== 导入数据功能 ====================
     private void importData() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
 
-        // 指定文件类型
         String[] mimeTypes = {"text/*", "application/csv", "application/vnd.ms-excel"};
         intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
 
@@ -516,12 +501,11 @@ public class MoreFragment extends Fragment {
             int errorCount = 0;
             List<com.lzx.financemanager.model.Record> importedRecords = new ArrayList<>();
 
-            // 跳过标题行
             reader.readLine();
 
             while ((line = reader.readLine()) != null) {
                 try {
-                    // 简单解析CSV行
+
                     String[] parts = parseCSVLine(line);
                     if (parts.length >= 5) {
                         com.lzx.financemanager.model.Record record = new com.lzx.financemanager.model.Record();
@@ -541,7 +525,6 @@ public class MoreFragment extends Fragment {
 
             reader.close();
 
-            // 整体替换现有数据；删除和插入在同一事务中完成，LiveData 会自动刷新各页面。
             recordViewModel.importRecords(importedRecords);
 
             showToast("导入完成！成功：" + importedCount + "条，失败：" + errorCount + "条");
@@ -552,7 +535,7 @@ public class MoreFragment extends Fragment {
         }
     }
 
-    // 简单的CSV解析方法
+    /** CSV 行解析：按逗号拆分，不处理字段内的逗号和转义引号。 */
     private String[] parseCSVLine(String line) {
         java.util.List<String> result = new java.util.ArrayList<>();
         boolean inQuotes = false;
@@ -573,7 +556,6 @@ public class MoreFragment extends Fragment {
         return result.toArray(new String[0]);
     }
 
-    // ==================== 权限检查 ====================
     private boolean checkPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             return ContextCompat.checkSelfPermission(requireContext(),
@@ -601,7 +583,6 @@ public class MoreFragment extends Fragment {
         }
     }
 
-    // ==================== 原有方法保持不变 ====================
     private void showAboutDialog() {
         String version = getVersionName();
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
@@ -637,7 +618,6 @@ public class MoreFragment extends Fragment {
                     try {
                         recordViewModel.clearAllData();
 
-                        // 清除预算设置
                         if (getContext() != null) {
                             getContext().getSharedPreferences("budget_prefs", android.content.Context.MODE_PRIVATE)
                                     .edit()
@@ -647,9 +627,8 @@ public class MoreFragment extends Fragment {
 
                         showToast("所有数据已清除");
 
-                        // 返回首页
                         if (getActivity() != null) {
-                            // 使用 navigateToHome 确保回到首页
+
                             if (getActivity() instanceof MainActivity) {
                                 ((MainActivity) getActivity()).navigateToHome();
                             } else {

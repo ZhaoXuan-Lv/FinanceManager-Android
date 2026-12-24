@@ -26,6 +26,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/** 首页：展示本月收支、预算进度与结余提示。 */
 public class HomeFragment extends Fragment {
 
     private TextView tvCurrentDate, tvGreeting, tvTotalIncome, tvTotalExpense, tvBalance;
@@ -70,7 +71,7 @@ public class HomeFragment extends Fragment {
         super.onResume();
         refreshStatistics();
         updateBudgetDisplay();
-        // 确保标题在Fragment恢复时也正确
+
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).setToolbarTitle("个人记账与财务管理");
         }
@@ -92,11 +93,9 @@ public class HomeFragment extends Fragment {
         cardAddIncome = view.findViewById(R.id.card_add_income);
         cardBudget = view.findViewById(R.id.card_budget);
 
-        // 设置当前日期
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy年MM月dd日", Locale.CHINA);
         tvCurrentDate.setText(dateFormat.format(new Date()));
 
-        // 设置问候语
         setGreetingMessage();
     }
 
@@ -120,7 +119,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupListeners() {
-        // 添加支出记录按钮点击事件
+
         cardAddExpense.setOnClickListener(v -> {
             AddRecordFragment fragment = new AddRecordFragment();
             Bundle args = new Bundle();
@@ -132,7 +131,6 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        // 添加入记录按钮点击事件
         cardAddIncome.setOnClickListener(v -> {
             AddRecordFragment fragment = new AddRecordFragment();
             Bundle args = new Bundle();
@@ -144,7 +142,6 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        // 预算管理卡片点击事件
         cardBudget.setOnClickListener(v -> showBudgetDialog());
     }
 
@@ -153,7 +150,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void updateStatistics() {
-        // 获取本月收入和支出
+
         double monthlyIncome = getCurrentMonthIncome();
         double monthlyExpense = getCurrentMonthExpense();
         double balance = monthlyIncome - monthlyExpense;
@@ -212,13 +209,10 @@ public class HomeFragment extends Fragment {
             double dailyQuota = calculateDailyQuota(monthlyBudget);
             tvDailyQuota.setText(com.lzx.financemanager.utils.CurrencyUtils.formatAmountWithSpace(dailyQuota));
 
-            // 检查预算超支情况
             checkBudgetWarning(monthlyBudget);
 
-            // 检查预算剩余与每日预算的关系
             checkBudgetRemainingTip(monthlyBudget, dailyQuota);
 
-            // 检查本月结余与每日预算的关系
             checkBalanceTip(monthlyBudget, dailyQuota);
         } else {
             tvMonthlyBudget.setText("未设置");
@@ -236,55 +230,50 @@ public class HomeFragment extends Fragment {
         return monthlyBudget / daysInMonth;
     }
 
+    /** 支出占比超出当月时间进度时按 25% / 50% / 75% 阈值提醒，超支 100% 直接警示。 */
     private void checkBudgetWarning(double monthlyBudget) {
         Calendar calendar = Calendar.getInstance();
         int currentDay = calendar.get(Calendar.DAY_OF_MONTH);
         int daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
 
-        // 获取本月支出
         double currentMonthExpense = getCurrentMonthExpense();
 
-        // 计算支出占预算的百分比
         double expensePercentage = (currentMonthExpense / monthlyBudget) * 100;
 
-        // 计算当前日期占本月的百分比
         double dayPercentage = ((double) currentDay / daysInMonth) * 100;
 
         String warningMessage = null;
 
-        // 检查是否超支100%
         if (expensePercentage >= 100) {
             warningMessage = String.format("🚨 严重警告：您已花费本月预算的 %.1f%%，预算已超支，请立即控制支出！",
                 expensePercentage);
         }
-        // 检查是否超支75%但未到月份的3/4
+
         else if (expensePercentage >= 75 && dayPercentage < 75) {
             warningMessage = String.format("⚠️ 温馨提示：您已花费本月预算的 %.1f%%，但本月才过去 %.1f%%，请注意控制支出哦！",
                 expensePercentage, dayPercentage);
         }
-        // 检查是否超支50%但未到月份的一半
+
         else if (expensePercentage >= 50 && dayPercentage < 50) {
             warningMessage = String.format("⚠️ 温馨提示：您已花费本月预算的 %.1f%%，但本月才过去 %.1f%%，请注意控制支出哦！",
                 expensePercentage, dayPercentage);
         }
-        // 检查是否超支25%但未到月份的1/4
+
         else if (expensePercentage >= 25 && dayPercentage < 25) {
             warningMessage = String.format("⚠️ 温馨提示：您已花费本月预算的 %.1f%%，但本月才过去 %.1f%%，请注意控制支出哦！",
                 expensePercentage, dayPercentage);
         }
 
-        // 显示或隐藏提示
         if (warningMessage != null) {
             tvBudgetWarning.setText(warningMessage);
             tvBudgetWarning.setVisibility(View.VISIBLE);
 
-            // 根据是否为警告设置不同颜色
             if (expensePercentage >= 100) {
                 tvBudgetWarning.setTextColor(getResources().getColor(R.color.red, null));
             } else if (expensePercentage >= 25 && dayPercentage < 25) {
                 tvBudgetWarning.setTextColor(getResources().getColor(R.color.red, null));
             } else {
-                // 鼓励话语使用绿色
+
                 tvBudgetWarning.setTextColor(getResources().getColor(R.color.green, null));
             }
         } else {
@@ -292,105 +281,93 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    /** 对照“预算剩余”和“剩余天数 × 日均预算”，提示还能结余或缺口多少。 */
     private void checkBudgetRemainingTip(double monthlyBudget, double dailyQuota) {
         Calendar calendar = Calendar.getInstance();
         int currentDay = calendar.get(Calendar.DAY_OF_MONTH);
         int daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         int remainingDays = daysInMonth - currentDay + 1;
 
-        // 获取本月已支出金额
         double monthlyExpense = getCurrentMonthExpense();
 
-        // 计算预算剩余 = 每月预算 - 本月已支出
         double budgetRemaining = monthlyBudget - monthlyExpense;
 
-        // 计算剩余天数所需的每日预算总和
         double requiredAmount = dailyQuota * remainingDays;
 
-        // 计算差额
         double difference = budgetRemaining - requiredAmount;
 
         String tipMessage;
         int textColor;
 
         if (difference >= 0) {
-            // 预算剩余充足
+
             tipMessage = String.format("📊 预算管理：您的预算剩余为 %s，足以支持剩余 %d 天按每日预算 %s 的开销，还能结余 %s！",
                 com.lzx.financemanager.utils.CurrencyUtils.formatAmount(budgetRemaining), remainingDays, com.lzx.financemanager.utils.CurrencyUtils.formatAmount(dailyQuota), com.lzx.financemanager.utils.CurrencyUtils.formatAmount(difference));
             textColor = getResources().getColor(R.color.green, null);
         } else {
-            // 预算剩余不足
+
             double shortage = Math.abs(difference);
             tipMessage = String.format("⚠️ 预算警告：您的预算剩余为 %s，不足以支持剩余 %d 天按每日预算 %s 的开销，缺口为 %s，请注意控制支出！",
                 com.lzx.financemanager.utils.CurrencyUtils.formatAmount(budgetRemaining), remainingDays, com.lzx.financemanager.utils.CurrencyUtils.formatAmount(dailyQuota), com.lzx.financemanager.utils.CurrencyUtils.formatAmount(shortage));
             textColor = getResources().getColor(R.color.red, null);
         }
 
-        // 显示提示
         tvBudgetRemainingTip.setText(tipMessage);
         tvBudgetRemainingTip.setTextColor(textColor);
         tvBudgetRemainingTip.setVisibility(View.VISIBLE);
     }
 
+    /** 对照“本月结余”和剩余天数所需预算；结余等于预算剩余时不重复提示。 */
     private void checkBalanceTip(double monthlyBudget, double dailyQuota) {
         Calendar calendar = Calendar.getInstance();
         int currentDay = calendar.get(Calendar.DAY_OF_MONTH);
         int daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         int remainingDays = daysInMonth - currentDay + 1;
 
-        // 获取本月收入和支出
         double monthlyIncome = getCurrentMonthIncome();
         double monthlyExpense = getCurrentMonthExpense();
 
-        // 计算本月结余 = 本月收入 - 本月支出
         double balance = monthlyIncome - monthlyExpense;
 
-        // 当结余刚好等于预算剩余时，上面已经有一条内容相同的预算提醒，不重复刷屏。
         double budgetRemaining = monthlyBudget - monthlyExpense;
         if (Math.abs(balance - budgetRemaining) < 0.01) {
             tvBalanceTip.setVisibility(View.GONE);
             return;
         }
 
-        // 计算剩余天数所需的每日预算总和
         double requiredAmount = dailyQuota * remainingDays;
 
-        // 计算差额
         double difference = balance - requiredAmount;
 
         String tipMessage;
         int textColor;
 
         if (difference >= 0) {
-            // 结余充足
+
             tipMessage = String.format("💰 太好了！您的本月结余为 %s，足以支持剩余 %d 天按每日预算 %s 的开销，还能结余 %s！",
                 com.lzx.financemanager.utils.CurrencyUtils.formatAmount(balance), remainingDays, com.lzx.financemanager.utils.CurrencyUtils.formatAmount(dailyQuota), com.lzx.financemanager.utils.CurrencyUtils.formatAmount(difference));
             textColor = getResources().getColor(R.color.green, null);
         } else {
-            // 结余不足
+
             double shortage = Math.abs(difference);
             tipMessage = String.format("⚠️ 严重警告：您的本月结余为 %s，不足以支持剩余 %d 天按每日预算 %s 的开销，缺口为 %s，请注意控制支出！",
                 com.lzx.financemanager.utils.CurrencyUtils.formatAmount(balance), remainingDays, com.lzx.financemanager.utils.CurrencyUtils.formatAmount(dailyQuota), com.lzx.financemanager.utils.CurrencyUtils.formatAmount(shortage));
             textColor = getResources().getColor(R.color.red, null);
         }
 
-        // 显示提示
         tvBalanceTip.setText(tipMessage);
         tvBalanceTip.setTextColor(textColor);
         tvBalanceTip.setVisibility(View.VISIBLE);
     }
 
-    // 获取本月收入
     private double getCurrentMonthIncome() {
         return getCurrentMonthAmount("income");
     }
 
-    // 获取本月支出
     private double getCurrentMonthExpense() {
         return getCurrentMonthAmount("expense");
     }
 
-    // 获取本月指定类型的金额
     private double getCurrentMonthAmount(String type) {
         Calendar now = Calendar.getInstance();
         return RecordStats.totalByTypeInMonth(

@@ -195,7 +195,7 @@
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="4dp"
                 android:padding="16dp"
-                android:text="✓ 全量备份：记账记录、预算、主题、货币\n✓ 一键恢复：换机登录同一账号即可恢复\n✓ 独立账号：仅用于 FinanceManager 云备份\n✓ 密码不落本地：只保存登录令牌与用户名"
+                android:text="✓ 全量备份：记账记录、预算、主题、货币\n✓ 一键恢复：换机登录同一账号即可恢复\n✓ 密码不落本地：只保存登录令牌与用户名"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 

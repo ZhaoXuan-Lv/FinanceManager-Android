@@ -14,10 +14,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 全量备份 payload：所有记账记录 + 月度预算 + 主题 + 货币设置。
- * version=1。
- */
+/** 全量备份编解码：记录列表 + 月度预算 + 主题 + 货币设置，数据版本为 1。 */
 public final class BackupPayload {
     private static final int VERSION = 1;
     private static final String PREFS_BUDGET = "budget_prefs";

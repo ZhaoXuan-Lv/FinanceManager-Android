@@ -4,6 +4,7 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+/** Room 实体：一条收入或支出记录，date 使用 yyyy-MM-dd 字符串。 */
 @Entity(tableName = "records", indices = {@Index("date"), @Index("type")})
 public class Record {
     @PrimaryKey(autoGenerate = true)
@@ -12,9 +13,8 @@ public class Record {
     private double amount;
     private String category;
     private String date;
-    private String type; // 收入(income)或支出(expense)
+    private String type;
 
-    // 构造函数
     public Record() {}
 
     public Record(String title, double amount, String category, String date, String type) {
@@ -25,7 +25,6 @@ public class Record {
         this.type = type;
     }
 
-    // Getter 和 Setter 方法
     public int getId() {
         return id;
     }
@@ -74,13 +73,12 @@ public class Record {
         this.type = type;
     }
 
-    // 旧版 SharedPreferences 的存储格式，仅用于首次升级时的数据迁移和其单元测试。
+    /** 旧版 SharedPreferences 的存储格式，仅用于数据迁移和兼容性测试。 */
     @Override
     public String toString() {
         return id + "|||" + title + "|||" + amount + "|||" + category + "|||" + date + "|||" + type;
     }
 
-    // 从旧版字符串格式解析为 Record 对象（迁移 SharedPreferences 时使用）。
     public static Record fromString(String str) {
         if (str == null || str.isEmpty()) {
             return null;

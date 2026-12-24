@@ -17,6 +17,7 @@ import com.lzx.financemanager.activity.MainActivity;
 import com.lzx.financemanager.model.Record;
 import com.lzx.financemanager.viewmodel.RecordViewModel;
 
+/** 单条记录的详情对话框，支持查看、编辑和删除。 */
 public class RecordDetailDialogFragment extends DialogFragment {
 
     private static final String ARG_RECORD_ID = "record_id";
@@ -61,7 +62,7 @@ public class RecordDetailDialogFragment extends DialogFragment {
     @Override
     public void onStart() {
         super.onStart();
-        // 设置对话框宽度
+
         if (getDialog() != null && getDialog().getWindow() != null) {
             getDialog().getWindow().setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -75,7 +76,7 @@ public class RecordDetailDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        // 修改这里：使用DialogTheme样式
+
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext(), R.style.DialogTheme);
 
         LayoutInflater inflater = requireActivity().getLayoutInflater();
@@ -134,9 +135,7 @@ public class RecordDetailDialogFragment extends DialogFragment {
         if (btnDelete != null) {
             btnDelete.setOnClickListener(v -> deleteRecord());
         }
-        
-        // 注意：setCanceledOnTouchOutside 是 Dialog 的方法，需要等 Dialog 创建后设置
-        // 但通常 AlertDialog 默认就是 true
+
     }
 
     private void editRecord() {

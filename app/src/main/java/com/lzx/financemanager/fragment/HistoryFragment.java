@@ -35,9 +35,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/** 历史记录页：本月 / 全部切换、关键词搜索、查看详情、编辑与删除。 */
 public class HistoryFragment extends Fragment {
 
-    // 搜索相关控件
     private LinearLayout searchLayout;
     private EditText etSearch;
     private ImageButton btnClearSearch;
@@ -51,7 +51,7 @@ public class HistoryFragment extends Fragment {
     private List<Record> allRecords = new ArrayList<>();
     private RecordViewModel recordViewModel;
 
-    private boolean showingAllRecords = false; // 是否显示全部记录
+    private boolean showingAllRecords = false;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -75,7 +75,7 @@ public class HistoryFragment extends Fragment {
     }
 
     private void initViews(View view) {
-        // 搜索布局
+
         searchLayout = view.findViewById(R.id.search_layout);
         etSearch = view.findViewById(R.id.et_search);
         btnClearSearch = view.findViewById(R.id.btn_clear_search);
@@ -83,17 +83,15 @@ public class HistoryFragment extends Fragment {
         tvModeTitle = view.findViewById(R.id.tv_mode_title);
         btnShowMore = view.findViewById(R.id.btn_show_more);
 
-        // 记录列表
         rvRecords = view.findViewById(R.id.rv_records);
 
-        // 初始化RecyclerView
         recordAdapter = new RecordAdapter(recordList);
         rvRecords.setLayoutManager(new LinearLayoutManager(getContext()));
         rvRecords.setAdapter(recordAdapter);
     }
 
     private void setupListeners() {
-        // 记录点击事件
+
         recordAdapter.setOnItemClickListener(position -> {
             if (position >= 0 && position < recordList.size()) {
                 Record record = recordList.get(position);
@@ -101,7 +99,6 @@ public class HistoryFragment extends Fragment {
             }
         });
 
-        // 记录长按事件
         recordAdapter.setOnItemLongClickListener(position -> {
             if (position >= 0 && position < recordList.size()) {
                 showDeleteDialog(position);
@@ -110,13 +107,11 @@ public class HistoryFragment extends Fragment {
             return false;
         });
 
-        // 清除搜索按钮
         btnClearSearch.setOnClickListener(v -> {
             etSearch.setText("");
             btnClearSearch.setVisibility(View.GONE);
         });
 
-        // 搜索框文本变化监听
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -131,20 +126,18 @@ public class HistoryFragment extends Fragment {
             public void afterTextChanged(Editable s) {}
         });
 
-        // 设置搜索框焦点变化监听，显示/隐藏键盘
         etSearch.setOnFocusChangeListener((v, hasFocus) -> {
             if (!hasFocus) {
                 hideKeyboard();
             }
         });
 
-        // 更多历史记录按钮点击事件
         btnShowMore.setOnClickListener(v -> {
             if (showingAllRecords) {
-                // 当前显示全部，切换回本月
+
                 showingAllRecords = false;
             } else {
-                // 当前显示本月，切换到全部
+
                 showingAllRecords = true;
             }
             updateModeDisplay();
@@ -157,7 +150,7 @@ public class HistoryFragment extends Fragment {
             return;
         }
         try {
-            // 按时间排序（最新的在最上面），再按本月/全部模式和搜索词过滤。
+
             List<Record> sortedRecords = new ArrayList<>(allRecords);
             sortRecordsByDate(sortedRecords);
 
@@ -194,7 +187,7 @@ public class HistoryFragment extends Fragment {
     }
 
     private void updateEmptyState() {
-        // 始终显示切换按钮
+
         btnShowMore.setVisibility(View.VISIBLE);
 
         if (recordList.isEmpty()) {
@@ -206,7 +199,6 @@ public class HistoryFragment extends Fragment {
             tvEmptyState.setVisibility(View.VISIBLE);
             rvRecords.setVisibility(View.GONE);
 
-            // 设置按钮文本
             if (showingAllRecords) {
                 btnShowMore.setText("返回本月");
             } else {
@@ -216,7 +208,6 @@ public class HistoryFragment extends Fragment {
             tvEmptyState.setVisibility(View.GONE);
             rvRecords.setVisibility(View.VISIBLE);
 
-            // 设置按钮文本
             if (showingAllRecords) {
                 btnShowMore.setText("返回本月");
             } else {
@@ -225,24 +216,23 @@ public class HistoryFragment extends Fragment {
         }
     }
 
-    // 更新模式显示（标题和按钮样式）
     private void updateModeDisplay() {
         if (getContext() == null) {
             return;
         }
 
         if (showingAllRecords) {
-            // 显示全部记录模式
+
             tvModeTitle.setText("全部记录");
             btnShowMore.setText("返回本月");
-            // 设置按钮为实心样式
+
             btnShowMore.setBackgroundColor(getResources().getColor(R.color.primary));
             btnShowMore.setTextColor(getResources().getColor(R.color.white));
         } else {
-            // 显示本月记录模式
+
             tvModeTitle.setText("本月记录");
             btnShowMore.setText("查看全部历史");
-            // 设置按钮为文字样式（透明背景）
+
             btnShowMore.setBackgroundColor(getResources().getColor(android.R.color.transparent));
             btnShowMore.setTextColor(getResources().getColor(R.color.primary));
         }
@@ -263,7 +253,7 @@ public class HistoryFragment extends Fragment {
                         "分类: " + record.getCategory() + "\n" +
                         "日期: " + record.getDate())
                 .setPositiveButton("删除", (dialog, which) -> {
-                    // 改为使用ID删除
+
                     recordViewModel.deleteRecord(record.getId());
                     Toast.makeText(getContext(), "记录已删除", Toast.LENGTH_SHORT).show();
                 })
@@ -320,7 +310,6 @@ public class HistoryFragment extends Fragment {
         }
     }
 
-    // 按日期排序记录（最新的在最上面）
     private void sortRecordsByDate(List<Record> records) {
         Collections.sort(records, new Comparator<Record>() {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
@@ -330,7 +319,7 @@ public class HistoryFragment extends Fragment {
                 try {
                     Date date1 = sdf.parse(r1.getDate());
                     Date date2 = sdf.parse(r2.getDate());
-                    // 降序排列（最新的在前面）
+
                     return date2.compareTo(date1);
                 } catch (ParseException e) {
                     e.printStackTrace();
@@ -340,7 +329,6 @@ public class HistoryFragment extends Fragment {
         });
     }
 
-    // 过滤本月记录
     private List<Record> filterCurrentMonthRecords(List<Record> records) {
         List<Record> currentMonthRecords = new ArrayList<>();
         Calendar calendar = Calendar.getInstance();
@@ -369,7 +357,6 @@ public class HistoryFragment extends Fragment {
         return currentMonthRecords;
     }
 
-    // 检查是否有更多历史记录
     private boolean hasMoreRecords() {
         if (allRecords.isEmpty()) {
             return false;

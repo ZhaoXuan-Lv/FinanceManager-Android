@@ -9,10 +9,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * 与 Android 界面无关的金额统计工具，便于单元测试。
- * month 参数沿用 Calendar.MONTH 的取值：0 = 一月，11 = 十二月。
- */
+/** 不依赖 Android 组件的金额统计工具；month 沿用 Calendar.MONTH 约定（0 = 一月）。 */
 public final class RecordStats {
 
     private RecordStats() {
@@ -52,7 +49,7 @@ public final class RecordStats {
                     total += record.getAmount();
                 }
             } catch (ParseException e) {
-                // 与旧逻辑一致：忽略无法解析的日期。
+
             }
         }
         return total;

@@ -11,9 +11,7 @@ import com.lzx.financemanager.model.Record;
 
 import java.util.List;
 
-/**
- * Activity 作用域的共享 ViewModel：首页、明细、统计、更多页面都观察同一份 Room 数据。
- */
+/** Activity 作用域共享的 ViewModel，各页面观察同一份 Room 记录数据。 */
 public class RecordViewModel extends AndroidViewModel {
 
     private final RecordRepository repository;

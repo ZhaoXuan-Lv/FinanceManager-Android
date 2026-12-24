@@ -8,6 +8,7 @@ import androidx.room.RoomDatabase;
 
 import com.lzx.financemanager.model.Record;
 
+/** 应用的 Room 数据库，保存全部记账记录。 */
 @Database(entities = {Record.class}, version = 1, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 

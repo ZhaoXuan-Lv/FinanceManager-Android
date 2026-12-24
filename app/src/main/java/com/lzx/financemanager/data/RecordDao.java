@@ -12,9 +12,11 @@ import com.lzx.financemanager.model.Record;
 
 import java.util.List;
 
+/** 记账记录的 Room 数据访问接口。 */
 @Dao
 public interface RecordDao {
 
+    /** 按日期倒序，同一天按 id 倒序。 */
     @Query("SELECT * FROM records ORDER BY date DESC, id DESC")
     LiveData<List<Record>> observeAll();
 

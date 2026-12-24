@@ -219,7 +219,7 @@
                         android:columnOrderPreserved="false"
                         android:padding="8dp">
 
-                        <!-- 分类按钮将通过代码动态添加 -->
+                        <!-- 分类按钮由代码动态添加 -->
 
                     </GridLayout>
 

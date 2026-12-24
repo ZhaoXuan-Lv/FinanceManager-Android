@@ -15,11 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 记录数据的唯一入口。
- *
- * 旧版本把记录保存在 SharedPreferences（finance_records / records）里。
- * 首次创建仓库时会在后台线程把旧记录一次性迁移到 Room；
- * 写入和迁移共用同一个单线程执行器，保证迁移先于新写入完成。
+ * 记录数据仓库：Room 读写统一走单线程执行器；旧 SharedPreferences 记录只在空库时迁移一次。
  */
 public class RecordRepository {
 
@@ -74,9 +70,7 @@ public class RecordRepository {
         execute("deleteAll", recordDao::deleteAll);
     }
 
-    /**
-     * 用 CSV 导入的数据整体替换现有记录，删除和插入在同一事务中完成。
-     */
+    /** CSV 导入：在同一事务里清空现有记录再写入新列表。 */
     public void replaceAll(List<Record> records) {
         List<Record> snapshot = new ArrayList<>(records);
         execute("replaceAll", () -> database.runInTransaction(() -> {
@@ -93,7 +87,7 @@ public class RecordRepository {
 
         boolean migrated = false;
         try {
-            // 只有在 Room 还是空库时才导入，避免重复迁移产生重复记录。
+
             if (recordDao.count() == 0) {
                 Set<String> stored = prefs.getStringSet(LEGACY_KEY_RECORDS, null);
                 if (stored != null) {
@@ -101,7 +95,7 @@ public class RecordRepository {
                     for (String value : stored) {
                         Record record = Record.fromString(value);
                         if (record != null) {
-                            // 保留旧 ID；@Insert(REPLACE) 会把这些 ID 原样写进去。
+
                             legacyRecords.add(record);
                         }
                     }

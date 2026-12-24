@@ -16,7 +16,7 @@
 - **设置**：跟随系统 / 浅色 / 深色主题，货币符号（CNY、USD、EUR、GBP、JPY、KRW、HKD）
 - **数据管理**：CSV 导出 / 导入、清空全部数据、关于与帮助
 - **数据层**：Room 持久化 + Repository + ViewModel + LiveData；首次启动会把旧版 SharedPreferences 中的记录自动迁移到 Room
-- **云账号**：登录 / 注册 / 退出登录，独立于二手平台账号；登录态用随机 Bearer token，服务端只保存 token 的 SHA-256，30 天过期
+- **云账号**：登录 / 注册 / 退出登录；登录态用随机 Bearer token，服务端只保存 token 的 SHA-256，30 天过期
 - **云端备份 / 恢复**：登录后一键备份**全部记账记录 + 月度预算 + 主题 + 货币设置**为 JSON；恢复前弹窗确认，覆盖当前数据后回到首页
 
 ## 技术栈
@@ -35,30 +35,13 @@
 | 测试 | JUnit 4：Record 解析、RecordStats 金额统计等 5 个单元测试 |
 | CI | GitHub Actions：push / PR 到 main 自动 `./gradlew assembleDebug` 并上传 APK 产物 |
 
-## 2026.12 升级内容
+## 更新记录
 
-- 记录从 SharedPreferences 的字符串集合迁移到 Room 数据库；保留旧数据、原 ID
-- 新增 `RecordRepository`、`RecordViewModel`，首页 / 明细 / 统计 / 更多页面统一观察 Room 的 LiveData，数据变化自动刷新
-- 新增 `RecordStats` 纯 Java 统计工具与单元测试
-- 构建链升级到 Gradle 9.9.4 + AGP 9.5.3，Gradle 使用 JDK 25
-- 移除失效的第三方 JitPack 镜像，改用官方 `jitpack.io`
-- 新增 `LoginActivity` 登录 / 注册页面、`CloudApiClient` 网络层、`CloudSession` 登录态、`BackupPayload` 全量备份编解码
-- 「更多」页新增「☁️ 云备份账号」卡片；「备份数据 / 恢复数据」接上真实云端接口
-- 后端在同作者的 [secondhand-platform](https://github.com/ZhaoXuan-Lv/secondhand-platform) Spring Boot 服务中增加独立的 FinanceManager 账号 / 登录令牌 / 备份三张表
-
-### v1.1.0 UI 与体验完善
-
-- 版本号升级为 `1.1.0`（versionCode 2），更多页 / 关于 / 反馈邮件里的版本号统一从安装包读取
-- 重新设计登录 / 注册页：卡片式表单、返回按钮、密码显示 / 隐藏、功能说明与账号独立性提示
-- 「更多」页云账号卡片增加状态副标题（未登录提示登录，已登录显示上次备份时间）
-- 「关于」与「使用帮助」更新为真实功能说明，补充登录注册、云备份 / 恢复、Room 数据层等内容
-- 记录支持编辑：历史页详情 / 删除弹窗都可以进入编辑，回填原类型、金额、分类、日期、备注，保存时按原 ID 更新并返回历史页
-- 去掉「设置 → 数据管理（开发中）」无效入口
-- 首页在“本月结余 = 预算剩余”时不再重复显示两条内容相同的预算警告
+版本历史与详细改动见 [docs/更新记录.md](docs/更新记录.md)。
 
 ## 云账号与云端备份
 
-后端地址：`http://123.206.214.136`（与二手平台同一个 Spring Boot 服务）。本仓库是 Android 客户端；服务端接口在 [secondhand-platform](https://github.com/ZhaoXuan-Lv/secondhand-platform) 中，数据库升级脚本为 `db/finance-upgrade.sql`。
+后端地址：`http://123.206.214.136`。本仓库是 Android 客户端；服务端接口在 [secondhand-platform](https://github.com/ZhaoXuan-Lv/secondhand-platform) 中，数据库升级脚本为 `db/finance-upgrade.sql`。
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -95,6 +78,7 @@ FinanceManager/
 ├─ app/src/main/res/                        # 布局、drawable、颜色、主题（含深色）
 ├─ app/src/test/                            # JUnit 单元测试
 ├─ .github/workflows/android.yml            # CI：构建 Debug APK
+├─ docs/更新记录.md                          # 版本历史与详细改动
 └─ gradle/libs.versions.toml                # 依赖版本目录
 ```
 

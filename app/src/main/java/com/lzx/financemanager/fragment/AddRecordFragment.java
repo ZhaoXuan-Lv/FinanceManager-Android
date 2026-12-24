@@ -27,6 +27,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/** 新增 / 编辑记录共用表单；带 record_id 参数时回填原记录并按原 ID 更新。 */
 public class AddRecordFragment extends Fragment {
 
     private MaterialToolbar toolbar;
@@ -48,9 +49,7 @@ public class AddRecordFragment extends Fragment {
     private boolean editMode = false;
     private int recordId = -1;
 
-    /**
-     * 用已有记录创建编辑页面：复用新增记录的表单，保存时按原 ID 更新。
-     */
+    /** 用已有记录构造编辑页面。 */
     public static AddRecordFragment newEditInstance(Record record) {
         AddRecordFragment fragment = new AddRecordFragment();
         Bundle args = new Bundle();
@@ -85,7 +84,7 @@ public class AddRecordFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // 隐藏 MainActivity 的 ActionBar，显示自己的 Toolbar
+
         if (getActivity() instanceof MainActivity) {
             MainActivity activity = (MainActivity) getActivity();
             activity.hideActionBar();
@@ -93,7 +92,7 @@ public class AddRecordFragment extends Fragment {
                 toolbar.setTitle("编辑记录");
                 activity.setToolbarTitle("编辑记录");
             } else {
-                activity.setAddRecordTitle(); // 设置标题为"添加记录"
+                activity.setAddRecordTitle();
             }
         }
     }
@@ -101,8 +100,7 @@ public class AddRecordFragment extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
-        // 不在这里恢复 ActionBar，让目标页面自己决定是否显示
-        // 这样可以避免跳转到无 Toolbar 页面时出现闪烁
+
     }
 
     private void initViews(View view) {
@@ -143,7 +141,7 @@ public class AddRecordFragment extends Fragment {
         try {
             selectedCalendar.setTime(sdf.parse(dateText));
         } catch (ParseException ignored) {
-            // 日期格式异常时沿用今天，用户仍可在日期选择器里重新选择
+
         }
 
         updateTypeSelection(currentType);
@@ -330,7 +328,6 @@ public class AddRecordFragment extends Fragment {
                 recordViewModel.updateRecord(record);
                 showToast("记录已更新");
 
-                // 编辑页面是从历史页进入的，保存后直接回到历史页并保留筛选状态
                 if (getParentFragmentManager().getBackStackEntryCount() > 0) {
                     getParentFragmentManager().popBackStack();
                 } else if (getActivity() instanceof MainActivity) {
@@ -342,11 +339,9 @@ public class AddRecordFragment extends Fragment {
             recordViewModel.addRecord(record);
             showToast("记录保存成功");
 
-            // 清空输入
             etAmount.setText("");
             etNote.setText("");
 
-            // 返回首页并刷新数据
             if (getActivity() != null) {
                 if (getActivity() instanceof MainActivity) {
                     ((MainActivity) getActivity()).navigateToHome();
