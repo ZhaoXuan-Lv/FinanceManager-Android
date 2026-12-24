@@ -22,6 +22,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FinanceManager"
         android:requestLegacyExternalStorage="true"
+        android:usesCleartextTraffic="true"
         tools:targetApi="31">
 
         <!-- 主活动 -->
@@ -35,6 +36,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 云备份账号：登录 / 注册 -->
+        <activity
+            android:name=".activity.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- 文件提供者（用于文件分享） -->
         <provider

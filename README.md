@@ -14,6 +14,8 @@
 - **设置**：跟随系统 / 浅色 / 深色主题，货币符号（CNY、USD、EUR、GBP、JPY、KRW、HKD）
 - **数据管理**：CSV 导出 / 导入、清空全部数据、关于与帮助
 - **数据层**：Room 持久化 + Repository + ViewModel + LiveData；首次启动会把旧版 SharedPreferences 中的记录自动迁移到 Room
+- **云账号**：登录 / 注册 / 退出登录，独立于二手平台账号；登录态用随机 Bearer token，服务端只保存 token 的 SHA-256，30 天过期
+- **云端备份 / 恢复**：登录后一键备份**全部记账记录 + 月度预算 + 主题 + 货币设置**为 JSON；恢复前弹窗确认，覆盖当前数据后回到首页
 
 ## 技术栈
 
@@ -27,6 +29,7 @@
 | 图表 | MPAndroidChart 3.1.0 |
 | 记录存储 | Room 2.6.1（SQLite）+ Repository + ViewModel + LiveData |
 | 设置存储 | SharedPreferences（预算、主题、货币设置） |
+| 云端通信 | `HttpURLConnection` + `org.json`，Bearer token；云账号保存在 `cloud_session` SharedPreferences（只存 token / 用户名） |
 | 测试 | JUnit 4：Record 解析、RecordStats 金额统计等 5 个单元测试 |
 | CI | GitHub Actions：push / PR 到 main 自动 `./gradlew assembleDebug` 并上传 APK 产物 |
 
@@ -37,6 +40,26 @@
 - 新增 `RecordStats` 纯 Java 统计工具与单元测试
 - 构建链升级到 Gradle 9.9.4 + AGP 9.5.3，Gradle 使用 JDK 25
 - 移除失效的第三方 JitPack 镜像，改用官方 `jitpack.io`
+- 新增 `LoginActivity` 登录 / 注册页面、`CloudApiClient` 网络层、`CloudSession` 登录态、`BackupPayload` 全量备份编解码
+- 「更多」页新增「☁️ 云备份账号」卡片；「备份数据 / 恢复数据」接上真实云端接口
+- 后端在同作者的 [secondhand-platform](https://github.com/ZhaoXuan-Lv/secondhand-platform) Spring Boot 服务中增加独立的 FinanceManager 账号 / 登录令牌 / 备份三张表
+
+## 云账号与云端备份
+
+后端地址：`http://123.206.214.136`（与二手平台同一个 Spring Boot 服务）。本仓库是 Android 客户端；服务端接口在 [secondhand-platform](https://github.com/ZhaoXuan-Lv/secondhand-platform) 中，数据库升级脚本为 `db/finance-upgrade.sql`。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/api/finance/auth/register` | 注册并返回 token |
+| POST | `/api/finance/auth/login` | 登录并返回 token |
+| POST | `/api/finance/auth/logout` | 注销当前 token |
+| GET | `/api/finance/auth/me` | 当前登录用户（需要 `Authorization: Bearer <token>`） |
+| GET | `/api/finance/backup` | 读取当前账号的备份；没有备份时 `data` 为 `null` |
+| PUT | `/api/finance/backup` | 保存 / 覆盖当前账号的全量备份，body 为 `{"payload":"<JSON 字符串>"}` |
+
+备份 JSON（`version: 1`）包含：所有 `records`（id、title、amount、category、date、type）、`settings.monthlyBudget`、`settings.themeMode`、`settings.currencyCode`。恢复时先解析并校验版本，再弹窗说明备份时间 / 记录数；用户确认后用备份替换 Room 全部记录并恢复以上设置。
+
+> 安全说明：云账号密码用 BCrypt 存储，登录 token 服务端只存 SHA-256，备份接口必须带 token；但当前云服务器只开放 HTTP 80，`AndroidManifest.xml` 为兼容演示开启了 `usesCleartextTraffic`。正式对外使用前应改为 HTTPS，避免密码 / token 明文传输。
 
 ## 项目结构
 
@@ -44,8 +67,12 @@
 FinanceManager/
 ├─ app/src/main/java/com/lzx/financemanager/
 │  ├─ activity/MainActivity.java            # 主界面 + 底部导航
+│  ├─ activity/LoginActivity.java           # 云备份账号登录 / 注册
 │  ├─ fragment/                             # 首页、记账、明细、统计、更多
 │  ├─ adapter/RecordAdapter.java            # 记录列表适配器
+│  ├─ cloud/CloudApiClient.java             # 云账号 / 备份 API 客户端
+│  ├─ cloud/CloudSession.java               # token / 用户名本地保存
+│  ├─ cloud/BackupPayload.java              # 全量备份 JSON 编解码
 │  ├─ data/AppDatabase.java                 # Room 数据库
 │  ├─ data/RecordDao.java                   # Room DAO
 │  ├─ data/RecordRepository.java            # 仓库 + SharedPreferences → Room 一次性迁移

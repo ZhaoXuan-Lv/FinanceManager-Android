@@ -11,6 +11,7 @@ import android.os.Environment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -21,9 +22,15 @@ import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.lzx.financemanager.activity.MainActivity;
+import com.lzx.financemanager.activity.LoginActivity;
 import com.google.android.material.card.MaterialCardView;
 import com.lzx.financemanager.R;
+import com.lzx.financemanager.cloud.BackupPayload;
+import com.lzx.financemanager.cloud.CloudApiClient;
+import com.lzx.financemanager.cloud.CloudSession;
+import com.lzx.financemanager.model.Record;
 import com.lzx.financemanager.viewmodel.RecordViewModel;
+import org.json.JSONException;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
@@ -36,6 +43,8 @@ public class MoreFragment extends Fragment {
 
     private MaterialCardView cardExport, cardImport, cardBackup, cardRestore;
     private MaterialCardView cardSettings, cardHelp, cardAbout, cardClear;
+    private MaterialCardView cardAccount;
+    private TextView tvAccountStatus;
     private static final int REQUEST_CODE_IMPORT = 100;
     private static final int REQUEST_CODE_PERMISSION = 101;
     private static final String PREFS_NAME = "theme_prefs";
@@ -43,7 +52,8 @@ public class MoreFragment extends Fragment {
     private static final String CURRENCY_KEY = "currency_code";
 
     private RecordViewModel recordViewModel;
-    private List<com.lzx.financemanager.model.Record> allRecords = new ArrayList<>();
+    private List<Record> allRecords = new ArrayList<>();
+    private boolean cloudBusy = false;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -65,7 +75,15 @@ public class MoreFragment extends Fragment {
         });
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateAccountUi();
+    }
+
     private void initViews(View view) {
+        cardAccount = view.findViewById(R.id.card_account);
+        tvAccountStatus = view.findViewById(R.id.tv_account_status);
         cardExport = view.findViewById(R.id.card_export);
         cardImport = view.findViewById(R.id.card_import);
         cardBackup = view.findViewById(R.id.card_backup);
@@ -91,12 +109,146 @@ public class MoreFragment extends Fragment {
                 requestPermission();
             }
         });
-        cardBackup.setOnClickListener(v -> showToast("备份功能开发中..."));
-        cardRestore.setOnClickListener(v -> showToast("恢复功能开发中..."));
+        cardAccount.setOnClickListener(v -> handleAccountClick());
+        cardBackup.setOnClickListener(v -> handleCloudBackup());
+        cardRestore.setOnClickListener(v -> handleCloudRestore());
         cardSettings.setOnClickListener(v -> showSettings());
         cardHelp.setOnClickListener(v -> showHelp());
         cardAbout.setOnClickListener(v -> showAboutDialog());
         cardClear.setOnClickListener(v -> clearAllData());
+    }
+
+    // ==================== 云备份账号与数据备份 ====================
+    private void updateAccountUi() {
+        if (tvAccountStatus == null) {
+            return;
+        }
+        if (CloudSession.isLoggedIn(requireContext())) {
+            tvAccountStatus.setText("已登录：" + CloudSession.getUsername(requireContext())
+                    + " · 点击管理账号");
+        } else {
+            tvAccountStatus.setText("未登录 · 点击登录 / 注册");
+        }
+    }
+
+    private void handleAccountClick() {
+        if (!CloudSession.isLoggedIn(requireContext())) {
+            startActivity(new Intent(requireContext(), LoginActivity.class));
+            return;
+        }
+        String last = CloudSession.getLastBackupAt(requireContext());
+        new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
+                .setTitle("云备份账号")
+                .setMessage("当前登录：" + CloudSession.getUsername(requireContext())
+                        + "\n上次备份：" + (last.isEmpty() ? "暂无" : last))
+                .setPositiveButton("退出登录", (dialog, which) -> logoutCloud())
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void logoutCloud() {
+        String token = CloudSession.getToken(requireContext());
+        CloudApiClient.logout(token);
+        CloudSession.clear(requireContext());
+        updateAccountUi();
+        showToast("已退出登录");
+    }
+
+    private boolean ensureCloudLogin() {
+        if (CloudSession.isLoggedIn(requireContext())) {
+            return true;
+        }
+        showToast("请先登录云备份账号");
+        startActivity(new Intent(requireContext(), LoginActivity.class));
+        return false;
+    }
+
+    private void setCloudBusy(boolean busy) {
+        cloudBusy = busy;
+        cardBackup.setEnabled(!busy);
+        cardRestore.setEnabled(!busy);
+    }
+
+    private void handleCloudBackup() {
+        if (cloudBusy || !ensureCloudLogin()) {
+            return;
+        }
+        try {
+            final int count = allRecords.size();
+            final String payload = BackupPayload.buildJson(requireContext(), allRecords);
+            setCloudBusy(true);
+            showToast("正在备份 " + count + " 条记录...");
+            CloudApiClient.saveBackup(CloudSession.getToken(requireContext()), payload,
+                    new CloudApiClient.Callback<CloudApiClient.BackupResult>() {
+                        @Override
+                        public void onSuccess(CloudApiClient.BackupResult result) {
+                            setCloudBusy(false);
+                            CloudSession.setLastBackupAt(requireContext(), result.updatedAt);
+                            showToast("备份成功：共 " + count + " 条记录");
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            setCloudBusy(false);
+                            showToast("备份失败：" + message);
+                        }
+                    });
+        } catch (JSONException e) {
+            showToast("生成备份失败：" + e.getMessage());
+        }
+    }
+
+    private void handleCloudRestore() {
+        if (cloudBusy || !ensureCloudLogin()) {
+            return;
+        }
+        setCloudBusy(true);
+        showToast("正在读取云端备份...");
+        CloudApiClient.fetchBackup(CloudSession.getToken(requireContext()),
+                new CloudApiClient.Callback<CloudApiClient.BackupResult>() {
+                    @Override
+                    public void onSuccess(CloudApiClient.BackupResult result) {
+                        setCloudBusy(false);
+                        if (result == null || result.payload == null || result.payload.isEmpty()) {
+                            showToast("云端还没有备份");
+                            return;
+                        }
+                        try {
+                            final List<Record> records = BackupPayload.parseRecords(result.payload);
+                            new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
+                                    .setTitle("从云端恢复")
+                                    .setMessage("备份时间：" + result.updatedAt
+                                            + "\n记录数：" + records.size()
+                                            + "\n\n恢复会覆盖当前全部记账记录和设置，确定继续吗？")
+                                    .setPositiveButton("确定恢复", (dialog, which) ->
+                                            performCloudRestore(result.payload, records, result.updatedAt))
+                                    .setNegativeButton("取消", null)
+                                    .show();
+                        } catch (JSONException e) {
+                            showToast("云端备份格式异常");
+                        }
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        setCloudBusy(false);
+                        showToast("读取备份失败：" + message);
+                    }
+                });
+    }
+
+    private void performCloudRestore(String payload, List<Record> records, String updatedAt) {
+        try {
+            BackupPayload.applySettings(requireContext(), payload);
+            recordViewModel.importRecords(records);
+            CloudSession.setLastBackupAt(requireContext(), updatedAt);
+            showToast("恢复成功：共 " + records.size() + " 条记录");
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).navigateToHome();
+            }
+        } catch (JSONException e) {
+            showToast("恢复失败：" + e.getMessage());
+        }
     }
 
     // ==================== 主题设置功能 ====================
