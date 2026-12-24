@@ -152,8 +152,8 @@ public class MoreFragment extends Fragment {
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                 .setTitle("登录成功")
                 .setMessage("本机现有 " + allRecords.size()
-                        + " 条记录。\n\n建议先备份到云端，避免之后恢复云端旧备份时，覆盖本机尚未上传的新记录。")
-                .setPositiveButton("立即备份", (dialog, which) -> handleCloudBackup())
+                        + " 条记录。\n\n是否现在和云端数据合并？合并后两边都会保留所有记录（相同记录去重，只补不丢）。")
+                .setPositiveButton("立即合并", (dialog, which) -> handleCloudBackup())
                 .setNegativeButton("稍后", null)
                 .show();
     }
@@ -197,92 +197,62 @@ public class MoreFragment extends Fragment {
     }
 
     private void handleCloudBackup() {
-        if (cloudBusy || !ensureCloudLogin()) {
-            return;
-        }
-        try {
-            final int count = allRecords.size();
-            final String payload = BackupPayload.buildJson(requireContext(), allRecords);
-            setCloudBusy(true);
-            showToast("正在备份 " + count + " 条记录...");
-            CloudApiClient.saveBackup(CloudSession.getToken(requireContext()), payload,
-                    new CloudApiClient.Callback<CloudApiClient.BackupResult>() {
-                        @Override
-                        public void onSuccess(CloudApiClient.BackupResult result) {
-                            setCloudBusy(false);
-                            CloudSession.setLastBackupAt(requireContext(), result.updatedAt);
-                            updateAccountUi();
-                            showToast("备份成功：共 " + count + " 条记录");
-                        }
-
-                        @Override
-                        public void onError(String message) {
-                            setCloudBusy(false);
-                            showToast("备份失败：" + message);
-                        }
-                    });
-        } catch (JSONException e) {
-            showToast("生成备份失败：" + e.getMessage());
-        }
+        syncCloudData();
     }
 
     private void handleCloudRestore() {
         if (cloudBusy || !ensureCloudLogin()) {
             return;
         }
-        setCloudBusy(true);
-        showToast("正在读取云端备份...");
-        CloudApiClient.fetchBackup(CloudSession.getToken(requireContext()),
-                new CloudApiClient.Callback<CloudApiClient.BackupResult>() {
-                    @Override
-                    public void onSuccess(CloudApiClient.BackupResult result) {
-                        setCloudBusy(false);
-                        if (result == null || result.payload == null || result.payload.isEmpty()) {
-                            showToast("云端还没有备份");
-                            return;
-                        }
-                        try {
-                            final List<Record> records = BackupPayload.parseRecords(result.payload);
-                            int localCount = allRecords.size();
-                            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
-                                    .setTitle("从云端恢复")
-                                    .setMessage("云端备份时间：" + result.updatedAt
-                                            + "\n云端记录数：" + records.size()
-                                            + "\n本机记录数：" + localCount
-                                            + (localCount == 0
-                                            ? "\n\n恢复会用云端备份覆盖本机当前数据。"
-                                            : "\n\n⚠️ 恢复会覆盖本机全部记录和设置，本机尚未备份的新记录会丢失。\n建议先点「先备份本机」，再决定是否恢复。"))
-                                    .setPositiveButton("仍要恢复", (dialog, which) ->
-                                            performCloudRestore(result.payload, records, result.updatedAt))
-                                    .setNegativeButton("取消", null);
-                            if (localCount > 0) {
-                                builder.setNeutralButton("先备份本机", (dialog, which) -> handleCloudBackup());
-                            }
-                            builder.show();
-                        } catch (JSONException e) {
-                            showToast("云端备份格式异常");
-                        }
-                    }
-
-                    @Override
-                    public void onError(String message) {
-                        setCloudBusy(false);
-                        showToast("读取备份失败：" + message);
-                    }
-                });
+        new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
+                .setTitle("合并云端与本机数据")
+                .setMessage("会把云端备份与本机记录合并：相同 ID 以本机为准，云端独有的记录补到本机，本机独有的记录上传到云端，两边都不会丢。\n\n确定开始合并吗？")
+                .setPositiveButton("开始合并", (dialog, which) -> syncCloudData())
+                .setNegativeButton("取消", null)
+                .show();
     }
 
-    private void performCloudRestore(String payload, List<Record> records, String updatedAt) {
+    private void syncCloudData() {
+        if (cloudBusy || !ensureCloudLogin()) {
+            return;
+        }
         try {
-            BackupPayload.applySettings(requireContext(), payload);
-            recordViewModel.importRecords(records);
-            CloudSession.setLastBackupAt(requireContext(), updatedAt);
-            showToast("恢复成功：共 " + records.size() + " 条记录");
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).navigateToHome();
-            }
+            final int beforeCount = allRecords.size();
+            final String payload = BackupPayload.buildJson(requireContext(), allRecords);
+            setCloudBusy(true);
+            showToast("正在合并云端与本机数据...");
+            CloudApiClient.saveBackup(CloudSession.getToken(requireContext()), payload,
+                    new CloudApiClient.Callback<CloudApiClient.BackupResult>() {
+                        @Override
+                        public void onSuccess(CloudApiClient.BackupResult result) {
+                            setCloudBusy(false);
+                            try {
+                                List<Record> merged = BackupPayload.parseRecords(result.payload);
+                                BackupPayload.applySettings(requireContext(), result.payload);
+                                recordViewModel.importRecords(merged);
+                                CloudSession.setLastBackupAt(requireContext(), result.updatedAt);
+                                updateAccountUi();
+                                if (merged.size() > beforeCount) {
+                                    showToast("合并完成：共 " + merged.size() + " 条记录，新增 "
+                                            + (merged.size() - beforeCount) + " 条");
+                                } else {
+                                    showToast("已同步：云端与本机共 " + merged.size() + " 条记录");
+                                }
+                            } catch (JSONException e) {
+                                CloudSession.setLastBackupAt(requireContext(), result.updatedAt);
+                                updateAccountUi();
+                                showToast("上传成功，但合并本机数据失败：" + e.getMessage());
+                            }
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            setCloudBusy(false);
+                            showToast("合并失败：" + message);
+                        }
+                    });
         } catch (JSONException e) {
-            showToast("恢复失败：" + e.getMessage());
+            showToast("生成备份失败：" + e.getMessage());
         }
     }
 
@@ -387,8 +357,8 @@ public class MoreFragment extends Fragment {
                         "4. 管预算：首页「预算管理」设置每月预算\n" +
                         "5. 导入导出：更多页支持 CSV 导出 / 导入\n" +
                         "6. 个性化：更多 →「主题与货币」，支持深色模式、7 种货币\n" +
-                        "7. 云备份：更多 →「云备份账号」登录 / 注册，再点「备份数据」\n" +
-                        "8. 云端恢复：会覆盖本机当前记录和设置；弹窗可「先备份本机」或「仍要恢复」\n" +
+                        "7. 云备份 / 恢复：都会把云端与本机记录按 ID 合并，只补缺不删除（同 ID 以本机为准）\n" +
+                        "8. 登录后提醒是否立即合并云端与本机数据；云端或本机独有的记录都会保留\n" +
                         "9. 清除数据：只清除本机记录与预算，不会删除云端备份\n\n" +
                         "有问题可以通过邮件联系开发者。")
                 .setPositiveButton("联系开发者", (dialog, which) -> {

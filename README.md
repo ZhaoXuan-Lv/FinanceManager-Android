@@ -1,6 +1,6 @@
 # FinanceManager 个人记账 App
 
-> 当前版本：**1.1.1**（versionCode 3）  
+> 当前版本：**1.1.2**（versionCode 4）  
 > 📱 **下载 APK**：<https://github.com/ZhaoXuan-Lv/FinanceManager-Android/releases/latest>
 
 一个包含 **Android 客户端**（`app/`）与 **独立云备份后端**（`server/`，Spring Boot + MySQL）的个人记账项目：记录收入 / 支出、设置月度预算、查看分类统计图表、搜索历史记录，并支持 CSV 数据导入导出、深色模式与多币种符号设置。
@@ -18,7 +18,7 @@
 - **数据管理**：CSV 导出 / 导入、清空全部数据、关于与帮助
 - **数据层**：Room 持久化 + Repository + ViewModel + LiveData；首次启动会把旧版 SharedPreferences 中的记录自动迁移到 Room
 - **云账号**：登录 / 注册 / 退出登录；登录态用随机 Bearer token，服务端只保存 token 的 SHA-256，30 天过期
-- **云端备份 / 恢复**：登录后一键备份**全部记账记录 + 月度预算 + 主题 + 货币设置**为 JSON；登录成功时提醒先备份本机；恢复前显示云端 / 本机记录数，提醒本机新记录会被覆盖，并提供「先备份本机」按钮
+- **云端合并备份 / 恢复**：备份/恢复都会把云端和本机记录按 ID 合并（同 ID 以本机为准，两边独有的记录都保留，只增不丢），再把合并后的完整数据写回两边；登录成功时提醒可立即合并
 
 ## 技术栈
 
@@ -52,9 +52,9 @@
 | POST | `/api/finance/auth/logout` | 注销当前 token |
 | GET | `/api/finance/auth/me` | 当前登录用户（需要 `Authorization: Bearer <token>`） |
 | GET | `/api/finance/backup` | 读取当前账号的备份；没有备份时 `data` 为 `null` |
-| PUT | `/api/finance/backup` | 保存 / 覆盖当前账号的全量备份，body 为 `{"payload":"<JSON 字符串>"}` |
+| PUT | `/api/finance/backup` | 上传本机全量备份，服务端与云端已有 records 按 id 合并后保存，返回合并后的完整备份，body 为 `{"payload":"<JSON 字符串>"}` |
 
-备份 JSON（`version: 1`）包含：所有 `records`（id、title、amount、category、date、type）、`settings.monthlyBudget`、`settings.themeMode`、`settings.currencyCode`。恢复时先解析并校验版本，再弹窗说明备份时间 / 记录数；用户确认后用备份替换 Room 全部记录并恢复以上设置。
+备份 JSON（`version: 1`）包含：所有 `records`（id、title、amount、category、date、type）、`settings.monthlyBudget`、`settings.themeMode`、`settings.currencyCode`。上传时服务端把本机 records 与云端已有 records 按 id 合并：同 id 以本机为准，云端旧独有保留、本机新独有追加；没有有效 id 的记录按内容去重；settings 用本机。合并后的完整数据返回 App 并写回本机（Room 全部记录 + 设置）。因为是“只合并、不删除”，本机删除的记录之后恢复时可能从云端补回来。
 
 > 安全说明：云账号密码用 BCrypt 存储，登录 token 服务端只存 SHA-256，备份接口必须带 token；但当前后端使用 HTTP 8081 端口，`AndroidManifest.xml` 为兼容部署开启了 `usesCleartextTraffic`。正式对外使用前应改为 HTTPS，避免密码 / token 明文传输。
 
