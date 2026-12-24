@@ -38,7 +38,12 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_show_more"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:singleLine="true"
+                android:ellipsize="none"
                 android:text="查看全部历史"
                 android:textSize="14sp"
                 app:cornerRadius="8dp"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 横屏平板高度有限：使用紧凑间距，避免卡片被底部导航截成半张 -->
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+    <dimen name="section_gap">24dp</dimen>
+    <dimen name="chart_height">240dp</dimen>
+</resources>
