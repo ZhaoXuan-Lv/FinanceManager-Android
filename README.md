@@ -2,7 +2,7 @@
 
 > 当前版本：**1.1.0**（versionCode 2）
 
-一个 Android 原生记账应用：记录收入 / 支出、设置月度预算、查看分类统计图表、搜索历史记录，并支持 CSV 数据导入导出、深色模式与多币种符号设置。
+一个包含 **Android 客户端**（`app/`）与 **独立云备份后端**（`server/`，Spring Boot + MySQL）的个人记账项目：记录收入 / 支出、设置月度预算、查看分类统计图表、搜索历史记录，并支持 CSV 数据导入导出、深色模式与多币种符号设置。
 
 > 开发者：吕赵轩  
 > 特别致谢：刘泉灵（原版本合作开发）
@@ -102,6 +102,22 @@ FinanceManager/
 
 ./gradlew testDebugUnitTest
 ```
+
+### 云备份后端
+
+后端可以单独用 Docker Compose 启动（需要 Docker Compose v2）：
+
+```bash
+cd server
+cp .env.example .env
+# 编辑 .env：把 MYSQL_ROOT_PASSWORD、DB_PASSWORD 换成自己的强密码
+docker compose up -d --build
+```
+
+- 后端地址：`http://localhost:8081`
+- 首次启动自动执行 `server/db/init.sql`，创建 `financemanager` 数据库和 3 张表
+- Android 的 API 地址在 `app/src/main/java/com/lzx/financemanager/cloud/CloudApiClient.java` 的 `BASE_URL`；部署到自己的服务器时修改这里
+- 更详细的接口说明见 [server/README.md](server/README.md)
 
 ## 许可证
 
