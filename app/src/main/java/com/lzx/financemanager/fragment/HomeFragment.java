@@ -345,6 +345,13 @@ public class HomeFragment extends Fragment {
         // 计算本月结余 = 本月收入 - 本月支出
         double balance = monthlyIncome - monthlyExpense;
 
+        // 当结余刚好等于预算剩余时，上面已经有一条内容相同的预算提醒，不重复刷屏。
+        double budgetRemaining = monthlyBudget - monthlyExpense;
+        if (Math.abs(balance - budgetRemaining) < 0.01) {
+            tvBalanceTip.setVisibility(View.GONE);
+            return;
+        }
+
         // 计算剩余天数所需的每日预算总和
         double requiredAmount = dailyQuota * remainingDays;
 

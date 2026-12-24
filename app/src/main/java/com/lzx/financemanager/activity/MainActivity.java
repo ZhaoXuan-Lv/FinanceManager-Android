@@ -265,8 +265,15 @@ public class MainActivity extends AppCompatActivity {
                 super.onBackPressed();
             }
         } else if (currentFragment instanceof AddRecordFragment) {
-            // 返回到首页，navigateToHome 会自动处理 Toolbar
-            navigateToHome();
+            if (((AddRecordFragment) currentFragment).isEditMode()) {
+                // 编辑页来自历史页：直接回退到上一个历史页，保留列表和搜索状态
+                if (!getSupportFragmentManager().popBackStackImmediate()) {
+                    navigateToHistory();
+                }
+            } else {
+                // 新增记录返回到首页，navigateToHome 会自动处理 Toolbar
+                navigateToHome();
+            }
         } else {
             // 如果不是首页，先尝试返回
             if (getSupportFragmentManager().getBackStackEntryCount() > 0) {

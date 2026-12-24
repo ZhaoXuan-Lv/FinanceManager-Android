@@ -44,7 +44,7 @@ public class MoreFragment extends Fragment {
     private MaterialCardView cardExport, cardImport, cardBackup, cardRestore;
     private MaterialCardView cardSettings, cardHelp, cardAbout, cardClear;
     private MaterialCardView cardAccount;
-    private TextView tvAccountStatus;
+    private TextView tvAccountStatus, tvAccountHint, tvVersion;
     private static final int REQUEST_CODE_IMPORT = 100;
     private static final int REQUEST_CODE_PERMISSION = 101;
     private static final String PREFS_NAME = "theme_prefs";
@@ -73,6 +73,9 @@ public class MoreFragment extends Fragment {
         recordViewModel.getRecords().observe(getViewLifecycleOwner(), records -> {
             allRecords = records == null ? new ArrayList<>() : new ArrayList<>(records);
         });
+        if (tvVersion != null) {
+            tvVersion.setText("版本 " + getVersionName());
+        }
     }
 
     @Override
@@ -84,6 +87,8 @@ public class MoreFragment extends Fragment {
     private void initViews(View view) {
         cardAccount = view.findViewById(R.id.card_account);
         tvAccountStatus = view.findViewById(R.id.tv_account_status);
+        tvAccountHint = view.findViewById(R.id.tv_account_hint);
+        tvVersion = view.findViewById(R.id.tv_version);
         cardExport = view.findViewById(R.id.card_export);
         cardImport = view.findViewById(R.id.card_import);
         cardBackup = view.findViewById(R.id.card_backup);
@@ -124,10 +129,14 @@ public class MoreFragment extends Fragment {
             return;
         }
         if (CloudSession.isLoggedIn(requireContext())) {
-            tvAccountStatus.setText("已登录：" + CloudSession.getUsername(requireContext())
-                    + " · 点击管理账号");
+            tvAccountStatus.setText("已登录：" + CloudSession.getUsername(requireContext()));
+            String lastBackup = CloudSession.getLastBackupAt(requireContext());
+            tvAccountHint.setText(lastBackup.isEmpty()
+                    ? "点击管理账号 · 尚未备份到云端"
+                    : "点击管理账号 · 上次备份 " + lastBackup);
         } else {
-            tvAccountStatus.setText("未登录 · 点击登录 / 注册");
+            tvAccountStatus.setText("未登录");
+            tvAccountHint.setText("点击登录或注册，开启全量云备份");
         }
     }
 
@@ -184,6 +193,7 @@ public class MoreFragment extends Fragment {
                         public void onSuccess(CloudApiClient.BackupResult result) {
                             setCloudBusy(false);
                             CloudSession.setLastBackupAt(requireContext(), result.updatedAt);
+                            updateAccountUi();
                             showToast("备份成功：共 " + count + " 条记录");
                         }
 
@@ -255,16 +265,13 @@ public class MoreFragment extends Fragment {
     private void showSettings() {
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                 .setTitle("设置")
-                .setItems(new String[]{"主题设置", "货币单位", "数据管理"}, (dialog, which) -> {
+                .setItems(new String[]{"主题设置", "货币单位"}, (dialog, which) -> {
                     switch (which) {
                         case 0:
                             showThemeSettings();
                             break;
                         case 1:
                             showCurrencySettings();
-                            break;
-                        case 2:
-                            showToast("数据管理开发中...");
                             break;
                     }
                 })
@@ -357,15 +364,18 @@ public class MoreFragment extends Fragment {
     private void showHelp() {
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                 .setTitle("使用帮助")
-                .setMessage("📱 财务管理使用指南\n\n" +
-                        "1. 添加记录：点击首页的添加按钮添加记录\n" +
-                        "2. 查看详情：在历史页面查看详细记录\n" +
-                        "3. 统计数据：在统计页面查看收支分类统计\n" +
-                        "4. 数据导出：在更多页面可以导出CSV格式数据\n" +
-                        "5. 数据导入：支持从CSV文件导入数据\n" +
-                        "6. 主题设置：在更多页面可以切换深色/浅色模式\n" +
-                        "7. 数据清除：支持清除所有数据，重置应用状态\n\n" +
-                        "如果有问题，请联系开发者。")
+                .setMessage("📱 FinanceManager 使用指南\n\n" +
+                        "1. 记一笔：首页点「添加支出 / 添加收入」\n" +
+                        "2. 看明细：历史页支持搜索、查看详情、编辑和删除\n" +
+                        "3. 做分析：统计页按日 / 月 / 年查看分类图表\n" +
+                        "4. 管预算：首页「预算管理」设置每月预算\n" +
+                        "5. 导入导出：更多页支持 CSV 导出 / 导入\n" +
+                        "6. 个性化：更多 →「主题与货币」，支持深色模式、7 种货币\n" +
+                        "7. 云备份：更多 →「云备份账号」登录 / 注册，再点「备份数据」\n" +
+                        "8. 云端恢复：点「恢复数据」并确认，会用云端备份覆盖当前记录和设置\n" +
+                        "9. 清除数据：只清除本机记录与预算，不会删除云端备份\n\n" +
+                        "账号只用于 FinanceManager 云备份，与二手平台账号相互独立。\n" +
+                        "有问题可以通过邮件联系开发者。")
                 .setPositiveButton("联系开发者", (dialog, which) -> {
                     contactDeveloper();
                 })
@@ -383,7 +393,7 @@ public class MoreFragment extends Fragment {
                             "我在使用财务管理应用时遇到了以下问题：\n\n" +
                             "问题描述：\n\n" +
                             "期望结果：\n\n" +
-                            "应用版本：1.0.0\n" +
+                            "应用版本：" + getVersionName() + "\n" +
                             "设备信息：" + Build.MODEL + "\n" +
                             "安卓版本：" + Build.VERSION.RELEASE + "\n\n" +
                             "期待您的回复！");
@@ -593,18 +603,19 @@ public class MoreFragment extends Fragment {
 
     // ==================== 原有方法保持不变 ====================
     private void showAboutDialog() {
+        String version = getVersionName();
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                 .setTitle("关于财务管理")
-                .setMessage("版本：1.0.0\n\n" +
+                .setMessage("版本：" + version + "\n\n" +
                         "开发者：吕赵轩\n" +
                         "特别致谢：刘泉灵（原版本合作开发）\n\n" +
                         "功能介绍：\n" +
                         "• 记录收入和支出\n" +
-                        "• 分类统计和图表展示\n" +
-                        "• 数据导入导出(CSV格式)\n" +
-                        "• 主题切换(深色/浅色/系统)\n" +
-                        "• 简洁美观的用户界面\n\n" +
-                        "FinanceManager 是一款专注于个人财务管理的本地化应用，助您轻松掌控每一笔收支，实现财富增值。")
+                        "• 预算提醒、分类统计和图表\n" +
+                        "• CSV 导入导出、主题与 7 种货币\n" +
+                        "• 登录注册与全量云端备份 / 恢复\n" +
+                        "• Room 本地数据库，数据优先保存在本机\n\n" +
+                        "FinanceManager 是一款本地优先的个人记账应用：不登录也能正常使用；登录云备份账号后，可将全部记录及预算、主题、货币设置备份到云端，换机时一键恢复。")
                 .setPositiveButton("确定", null)
                 .setNegativeButton("分享应用", (dialog, which) -> {
                     Intent shareIntent = new Intent(Intent.ACTION_SEND);
@@ -620,7 +631,7 @@ public class MoreFragment extends Fragment {
         new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                 .setTitle("清除所有数据")
                 .setMessage("⚠️  警告！\n\n" +
-                        "这将删除所有记录，操作不可恢复。\n" +
+                        "这将删除本机的全部记账记录和预算设置，但不会删除云端备份。\n" +
                         "确定要继续吗？")
                 .setPositiveButton("删除", (dialog, which) -> {
                     try {
@@ -656,5 +667,15 @@ public class MoreFragment extends Fragment {
 
     private void showToast(String message) {
         Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+    }
+
+    private String getVersionName() {
+        try {
+            String version = requireContext().getPackageManager()
+                    .getPackageInfo(requireContext().getPackageName(), 0).versionName;
+            return version == null ? "1.1.0" : version;
+        } catch (Exception e) {
+            return "1.1.0";
+        }
     }
 }

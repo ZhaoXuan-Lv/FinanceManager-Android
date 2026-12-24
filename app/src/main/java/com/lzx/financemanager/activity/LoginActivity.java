@@ -1,7 +1,10 @@
 package com.lzx.financemanager.activity;
 
 import android.os.Bundle;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -25,8 +28,8 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etUsername;
     private EditText etPassword;
     private MaterialButton btnAction;
+    private CheckBox cbShowPassword;
     private TextView tvToggle;
-    private TextView tvLater;
     private TextView tvError;
     private ProgressBar progress;
 
@@ -41,12 +44,19 @@ public class LoginActivity extends AppCompatActivity {
         etUsername = findViewById(R.id.et_username);
         etPassword = findViewById(R.id.et_password);
         btnAction = findViewById(R.id.btn_login);
+        cbShowPassword = findViewById(R.id.cb_show_password);
         tvToggle = findViewById(R.id.tv_toggle_mode);
-        tvLater = findViewById(R.id.tv_later);
         tvError = findViewById(R.id.tv_error);
         progress = findViewById(R.id.progress_login);
 
+        findViewById(R.id.tv_back).setOnClickListener(v -> finish());
         btnAction.setOnClickListener(v -> submit());
+        cbShowPassword.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            etPassword.setTransformationMethod(isChecked
+                    ? HideReturnsTransformationMethod.getInstance()
+                    : PasswordTransformationMethod.getInstance());
+            etPassword.setSelection(etPassword.getText().length());
+        });
         tvToggle.setOnClickListener(v -> {
             if (busy) {
                 return;
@@ -54,7 +64,6 @@ public class LoginActivity extends AppCompatActivity {
             registerMode = !registerMode;
             updateModeUi();
         });
-        tvLater.setOnClickListener(v -> finish());
         updateModeUi();
     }
 
@@ -118,6 +127,7 @@ public class LoginActivity extends AppCompatActivity {
         btnAction.setEnabled(!value);
         etUsername.setEnabled(!value);
         etPassword.setEnabled(!value);
+        cbShowPassword.setEnabled(!value);
         tvToggle.setEnabled(!value);
         progress.setVisibility(value ? View.VISIBLE : View.GONE);
     }

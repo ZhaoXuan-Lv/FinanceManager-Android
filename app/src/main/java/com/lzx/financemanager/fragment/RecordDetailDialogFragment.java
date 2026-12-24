@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.lzx.financemanager.R;
+import com.lzx.financemanager.activity.MainActivity;
 import com.lzx.financemanager.model.Record;
 import com.lzx.financemanager.viewmodel.RecordViewModel;
 
@@ -139,7 +140,11 @@ public class RecordDetailDialogFragment extends DialogFragment {
     }
 
     private void editRecord() {
-        Toast.makeText(getContext(), "编辑功能开发中...", Toast.LENGTH_SHORT).show();
+        if (record == null || !(getActivity() instanceof MainActivity)) {
+            return;
+        }
+        AddRecordFragment editFragment = AddRecordFragment.newEditInstance(record);
+        ((MainActivity) getActivity()).navigateToFragment(editFragment, true);
         dismiss();
     }
 

@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
-            app:cardBackgroundColor="@color/white"
+            app:cardBackgroundColor="@color/primary_light"
             app:cardCornerRadius="12dp"
             app:cardElevation="2dp"
             android:clickable="true"
@@ -39,18 +39,36 @@
                 android:orientation="horizontal"
                 android:padding="16dp">
 
-                <TextView
-                    android:id="@+id/tv_account_status"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="未登录 · 点击登录 / 注册"
-                    android:textSize="16sp"
-                    android:textColor="@color/text_primary" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_account_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="未登录"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_account_hint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="点击登录或注册，开启全量云备份"
+                        android:textSize="12sp"
+                        android:textColor="@color/gray" />
+
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
                     android:text="▶"
                     android:textColor="@color/gray_light" />
 
@@ -275,7 +293,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="设置"
+                    android:text="主题与货币"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
@@ -371,9 +389,10 @@
 
         <!-- 版本信息 -->
         <TextView
+            android:id="@+id/tv_version"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="版本 1.0.0"
+            android:text="版本 1.1.0"
             android:textSize="12sp"
             android:textColor="@color/gray"
             android:gravity="center"

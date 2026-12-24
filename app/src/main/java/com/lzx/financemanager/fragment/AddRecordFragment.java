@@ -19,6 +19,7 @@ import com.lzx.financemanager.activity.MainActivity;
 import com.lzx.financemanager.R;
 import com.lzx.financemanager.model.Record;
 import com.lzx.financemanager.viewmodel.RecordViewModel;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -44,6 +45,28 @@ public class AddRecordFragment extends Fragment {
 
     private List<Button> categoryButtons = new ArrayList<>();
     private RecordViewModel recordViewModel;
+    private boolean editMode = false;
+    private int recordId = -1;
+
+    /**
+     * 用已有记录创建编辑页面：复用新增记录的表单，保存时按原 ID 更新。
+     */
+    public static AddRecordFragment newEditInstance(Record record) {
+        AddRecordFragment fragment = new AddRecordFragment();
+        Bundle args = new Bundle();
+        args.putString("type", record.getType());
+        args.putInt("record_id", record.getId());
+        args.putString("title", record.getTitle());
+        args.putDouble("amount", record.getAmount());
+        args.putString("category", record.getCategory());
+        args.putString("date", record.getDate());
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public boolean isEditMode() {
+        return editMode;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -66,7 +89,12 @@ public class AddRecordFragment extends Fragment {
         if (getActivity() instanceof MainActivity) {
             MainActivity activity = (MainActivity) getActivity();
             activity.hideActionBar();
-            activity.setAddRecordTitle(); // 设置标题为"添加记录"
+            if (editMode) {
+                toolbar.setTitle("编辑记录");
+                activity.setToolbarTitle("编辑记录");
+            } else {
+                activity.setAddRecordTitle(); // 设置标题为"添加记录"
+            }
         }
     }
 
@@ -90,12 +118,33 @@ public class AddRecordFragment extends Fragment {
 
         Bundle args = getArguments();
         if (args != null) {
-            String type = args.getString("type", "expense");
-            currentType = type;
+            currentType = args.getString("type", "expense");
+            recordId = args.getInt("record_id", -1);
+            editMode = recordId > 0;
         }
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        etDate.setText(sdf.format(new Date()));
+        String dateText = sdf.format(new Date());
+        if (editMode) {
+            double amount = args.getDouble("amount", 0);
+            etAmount.setText(amount == Math.rint(amount)
+                    ? String.valueOf((long) amount)
+                    : String.valueOf(amount));
+            etNote.setText(args.getString("title", ""));
+            selectedCategory = args.getString("category", selectedCategory);
+            String savedDate = args.getString("date", "");
+            if (savedDate != null && !savedDate.isEmpty()) {
+                dateText = savedDate;
+            }
+            toolbar.setTitle("编辑记录");
+            btnSave.setText("保存修改");
+        }
+        etDate.setText(dateText);
+        try {
+            selectedCalendar.setTime(sdf.parse(dateText));
+        } catch (ParseException ignored) {
+            // 日期格式异常时沿用今天，用户仍可在日期选择器里重新选择
+        }
 
         updateTypeSelection(currentType);
     }
@@ -120,6 +169,12 @@ public class AddRecordFragment extends Fragment {
 
     private void setupCategories() {
         List<String> categories = currentType.equals("expense") ? expenseCategories : incomeCategories;
+        if (categories.isEmpty()) {
+            return;
+        }
+        if (!categories.contains(selectedCategory)) {
+            selectedCategory = categories.get(0);
+        }
 
         gridCategories.removeAllViews();
         categoryButtons.clear();
@@ -149,9 +204,8 @@ public class AddRecordFragment extends Fragment {
                 updateCategorySelection(button);
             });
 
-            if (category.equals(categories.get(0))) {
+            if (category.equals(selectedCategory)) {
                 button.setSelected(true);
-                selectedCategory = category;
             }
 
             gridCategories.addView(button);
@@ -271,6 +325,20 @@ public class AddRecordFragment extends Fragment {
             }
 
             Record record = new Record(note, amount, selectedCategory, date, currentType);
+            if (editMode) {
+                record.setId(recordId);
+                recordViewModel.updateRecord(record);
+                showToast("记录已更新");
+
+                // 编辑页面是从历史页进入的，保存后直接回到历史页并保留筛选状态
+                if (getParentFragmentManager().getBackStackEntryCount() > 0) {
+                    getParentFragmentManager().popBackStack();
+                } else if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).navigateToHistory();
+                }
+                return;
+            }
+
             recordViewModel.addRecord(record);
             showToast("记录保存成功");
 

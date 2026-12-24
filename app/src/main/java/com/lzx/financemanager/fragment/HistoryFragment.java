@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
+import com.lzx.financemanager.activity.MainActivity;
 import com.lzx.financemanager.R;
 import com.lzx.financemanager.adapter.RecordAdapter;
 import com.lzx.financemanager.model.Record;
@@ -266,12 +267,17 @@ public class HistoryFragment extends Fragment {
                     recordViewModel.deleteRecord(record.getId());
                     Toast.makeText(getContext(), "记录已删除", Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("编辑", (dialog, which) -> {
-                    // 编辑功能可以在这里实现
-                    Toast.makeText(getContext(), "编辑功能开发中...", Toast.LENGTH_SHORT).show();
-                })
+                .setNeutralButton("编辑", (dialog, which) -> openEditRecord(record))
                 .setNegativeButton("取消", null)
                 .show();
+    }
+
+    private void openEditRecord(Record record) {
+        if (record == null || !(getActivity() instanceof MainActivity)) {
+            return;
+        }
+        AddRecordFragment editFragment = AddRecordFragment.newEditInstance(record);
+        ((MainActivity) getActivity()).navigateToFragment(editFragment, true);
     }
 
     private void showRecordDetail(Record record) {
@@ -288,6 +294,7 @@ public class HistoryFragment extends Fragment {
                 .setTitle("记录详情")
                 .setMessage(message)
                 .setPositiveButton("确定", null)
+                .setNeutralButton("编辑", (dialog, which) -> openEditRecord(record))
                 .setNegativeButton("删除", (dialog, which) -> {
                     int position = recordList.indexOf(record);
                     if (position >= 0) {
