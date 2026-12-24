@@ -1,6 +1,6 @@
 # FinanceManager 个人记账 App
 
-> 当前版本：**1.1.0**（versionCode 2）  
+> 当前版本：**1.1.1**（versionCode 3）  
 > 📱 **下载 APK**：<https://github.com/ZhaoXuan-Lv/FinanceManager-Android/releases/latest>
 
 一个包含 **Android 客户端**（`app/`）与 **独立云备份后端**（`server/`，Spring Boot + MySQL）的个人记账项目：记录收入 / 支出、设置月度预算、查看分类统计图表、搜索历史记录，并支持 CSV 数据导入导出、深色模式与多币种符号设置。
@@ -18,7 +18,7 @@
 - **数据管理**：CSV 导出 / 导入、清空全部数据、关于与帮助
 - **数据层**：Room 持久化 + Repository + ViewModel + LiveData；首次启动会把旧版 SharedPreferences 中的记录自动迁移到 Room
 - **云账号**：登录 / 注册 / 退出登录；登录态用随机 Bearer token，服务端只保存 token 的 SHA-256，30 天过期
-- **云端备份 / 恢复**：登录后一键备份**全部记账记录 + 月度预算 + 主题 + 货币设置**为 JSON；恢复前弹窗确认，覆盖当前数据后回到首页
+- **云端备份 / 恢复**：登录后一键备份**全部记账记录 + 月度预算 + 主题 + 货币设置**为 JSON；登录成功时提醒先备份本机；恢复前显示云端 / 本机记录数，提醒本机新记录会被覆盖，并提供「先备份本机」按钮
 
 ## 技术栈
 

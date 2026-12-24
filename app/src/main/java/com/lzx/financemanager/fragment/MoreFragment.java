@@ -83,6 +83,7 @@ public class MoreFragment extends Fragment {
     public void onResume() {
         super.onResume();
         updateAccountUi();
+        maybeShowBackupReminderAfterLogin();
     }
 
     private void initViews(View view) {
@@ -138,6 +139,23 @@ public class MoreFragment extends Fragment {
             tvAccountStatus.setText("未登录");
             tvAccountHint.setText("点击登录或注册，开启全量云备份");
         }
+    }
+
+    private void maybeShowBackupReminderAfterLogin() {
+        if (!CloudSession.isLoggedIn(requireContext())
+                || !CloudSession.consumeBackupReminder(requireContext())) {
+            return;
+        }
+        if (allRecords.isEmpty()) {
+            return;
+        }
+        new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
+                .setTitle("登录成功")
+                .setMessage("本机现有 " + allRecords.size()
+                        + " 条记录。\n\n建议先备份到云端，避免之后恢复云端旧备份时，覆盖本机尚未上传的新记录。")
+                .setPositiveButton("立即备份", (dialog, which) -> handleCloudBackup())
+                .setNegativeButton("稍后", null)
+                .show();
     }
 
     private void handleAccountClick() {
@@ -225,15 +243,22 @@ public class MoreFragment extends Fragment {
                         }
                         try {
                             final List<Record> records = BackupPayload.parseRecords(result.payload);
-                            new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
+                            int localCount = allRecords.size();
+                            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                                     .setTitle("从云端恢复")
-                                    .setMessage("备份时间：" + result.updatedAt
-                                            + "\n记录数：" + records.size()
-                                            + "\n\n恢复会覆盖当前全部记账记录和设置，确定继续吗？")
-                                    .setPositiveButton("确定恢复", (dialog, which) ->
+                                    .setMessage("云端备份时间：" + result.updatedAt
+                                            + "\n云端记录数：" + records.size()
+                                            + "\n本机记录数：" + localCount
+                                            + (localCount == 0
+                                            ? "\n\n恢复会用云端备份覆盖本机当前数据。"
+                                            : "\n\n⚠️ 恢复会覆盖本机全部记录和设置，本机尚未备份的新记录会丢失。\n建议先点「先备份本机」，再决定是否恢复。"))
+                                    .setPositiveButton("仍要恢复", (dialog, which) ->
                                             performCloudRestore(result.payload, records, result.updatedAt))
-                                    .setNegativeButton("取消", null)
-                                    .show();
+                                    .setNegativeButton("取消", null);
+                            if (localCount > 0) {
+                                builder.setNeutralButton("先备份本机", (dialog, which) -> handleCloudBackup());
+                            }
+                            builder.show();
                         } catch (JSONException e) {
                             showToast("云端备份格式异常");
                         }
@@ -363,7 +388,7 @@ public class MoreFragment extends Fragment {
                         "5. 导入导出：更多页支持 CSV 导出 / 导入\n" +
                         "6. 个性化：更多 →「主题与货币」，支持深色模式、7 种货币\n" +
                         "7. 云备份：更多 →「云备份账号」登录 / 注册，再点「备份数据」\n" +
-                        "8. 云端恢复：点「恢复数据」并确认，会用云端备份覆盖当前记录和设置\n" +
+                        "8. 云端恢复：会覆盖本机当前记录和设置；弹窗可「先备份本机」或「仍要恢复」\n" +
                         "9. 清除数据：只清除本机记录与预算，不会删除云端备份\n\n" +
                         "有问题可以通过邮件联系开发者。")
                 .setPositiveButton("联系开发者", (dialog, which) -> {

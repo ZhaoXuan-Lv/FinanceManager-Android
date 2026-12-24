@@ -98,6 +98,7 @@ public class LoginActivity extends AppCompatActivity {
                         setBusy(false);
                         CloudSession.save(LoginActivity.this, result.userId,
                                 result.username, result.token);
+                        CloudSession.requestBackupReminder(LoginActivity.this);
                         Toast.makeText(LoginActivity.this,
                                 (registerMode ? "注册成功：" : "登录成功：")
                                         + result.username,
