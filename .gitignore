@@ -8,6 +8,8 @@ captures/
 
 # Local machine config
 local.properties
+.env
+server/.env
 .navigation/
 .externalNativeBuild/
 .cxx/

@@ -32,6 +32,7 @@
 | 记录存储 | Room 2.6.1（SQLite）+ Repository + ViewModel + LiveData |
 | 设置存储 | SharedPreferences（预算、主题、货币设置） |
 | 云端通信 | `HttpURLConnection` + `org.json`，Bearer token；云账号保存在 `cloud_session` SharedPreferences（只存 token / 用户名） |
+| 云备份后端 | 本仓库 `server/`：Spring Boot 3.3.5 + MyBatis + MySQL 8；独立数据库 `financemanager`、独立 Docker Compose 服务，宿主机端口 8081 |
 | 测试 | JUnit 4：Record 解析、RecordStats 金额统计等 5 个单元测试 |
 | CI | GitHub Actions：push / PR 到 main 自动 `./gradlew assembleDebug` 并上传 APK 产物 |
 
@@ -41,7 +42,7 @@
 
 ## 云账号与云端备份
 
-后端地址：`http://123.206.214.136`。本仓库是 Android 客户端；服务端接口在 [secondhand-platform](https://github.com/ZhaoXuan-Lv/secondhand-platform) 中，数据库升级脚本为 `db/finance-upgrade.sql`。
+后端地址：`http://123.206.214.136:8081`。服务端代码就在本仓库的 [server/](server/README.md) 目录里，是独立的 Spring Boot + MySQL 服务，有自己的数据库 `financemanager` 和 Docker Compose 配置。
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -54,7 +55,7 @@
 
 备份 JSON（`version: 1`）包含：所有 `records`（id、title、amount、category、date、type）、`settings.monthlyBudget`、`settings.themeMode`、`settings.currencyCode`。恢复时先解析并校验版本，再弹窗说明备份时间 / 记录数；用户确认后用备份替换 Room 全部记录并恢复以上设置。
 
-> 安全说明：云账号密码用 BCrypt 存储，登录 token 服务端只存 SHA-256，备份接口必须带 token；但当前云服务器只开放 HTTP 80，`AndroidManifest.xml` 为兼容演示开启了 `usesCleartextTraffic`。正式对外使用前应改为 HTTPS，避免密码 / token 明文传输。
+> 安全说明：云账号密码用 BCrypt 存储，登录 token 服务端只存 SHA-256，备份接口必须带 token；但当前后端使用 HTTP 8081 端口，`AndroidManifest.xml` 为兼容部署开启了 `usesCleartextTraffic`。正式对外使用前应改为 HTTPS，避免密码 / token 明文传输。
 
 ## 项目结构
 
@@ -77,6 +78,11 @@ FinanceManager/
 │  └─ utils/RecordStats.java                # 金额统计工具
 ├─ app/src/main/res/                        # 布局、drawable、颜色、主题（含深色）
 ├─ app/src/test/                            # JUnit 单元测试
+├─ server/                                  # 独立云备份后端（Spring Boot + MySQL）
+│  ├─ src/main/java/com/financemanager/server/
+│  ├─ db/init.sql                           # financemanager 库 + 3 张表
+│  ├─ docker-compose.yml                    # 独立 MySQL + 后端，8081 端口
+│  └─ README.md                             # 后端接口与部署说明
 ├─ .github/workflows/android.yml            # CI：构建 Debug APK
 ├─ docs/更新记录.md                          # 版本历史与详细改动
 └─ gradle/libs.versions.toml                # 依赖版本目录

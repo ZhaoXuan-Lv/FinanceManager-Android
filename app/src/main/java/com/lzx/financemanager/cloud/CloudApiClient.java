@@ -20,7 +20,7 @@ import java.util.concurrent.Executors;
 
 /** 云账号与数据备份 API 客户端；网络请求在后台线程执行，结果回调到主线程。 */
 public final class CloudApiClient {
-    public static final String BASE_URL = "http://123.206.214.136";
+    public static final String BASE_URL = "http://123.206.214.136:8081";
 
     public interface Callback<T> {
         void onSuccess(T result);
